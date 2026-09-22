@@ -121,6 +121,7 @@ function App() {
         <h1>Mend</h1>
         <p>Interactive image processing &amp; reconstruction lab.</p>
         <p className="backend-status">
+          <span className="status-dot" data-status={status} aria-hidden="true" />
           Backend:{' '}
           <strong data-status={status}>
             {status === 'checking' && 'checking...'}
@@ -161,7 +162,9 @@ function App() {
 
             {lastRun && (
               <div className="panel">
-                <h2>3. Result</h2>
+                <h2>
+                  <span className="step-badge">3</span> Result
+                </h2>
                 <BeforeAfterSlider
                   beforeUrl={imageFileUrl(lastRun.inputImageId)}
                   afterUrl={experimentResultUrl(lastRun.response.experiment.id)}

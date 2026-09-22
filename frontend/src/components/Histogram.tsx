@@ -58,6 +58,12 @@ export function Histogram({ beforeUrl, afterUrl }: Props) {
         role="img"
         aria-label="Pixel intensity histogram comparing the image before and after processing"
       >
+        <defs>
+          <linearGradient id="histGradient" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={CHART_WIDTH} y2={0}>
+            <stop offset="0%" className="hist-gradient-stop-1" />
+            <stop offset="100%" className="hist-gradient-stop-2" />
+          </linearGradient>
+        </defs>
         <line x1={0} y1={CHART_HEIGHT} x2={CHART_WIDTH} y2={CHART_HEIGHT} className="histogram-baseline" />
         {before.bins.map((count, i) => {
           const h = (count / maxCount) * CHART_HEIGHT

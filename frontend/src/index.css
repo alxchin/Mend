@@ -2,14 +2,20 @@
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
+  --surface: #ffffff;
   --border: #e5e4e7;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
+  --accent-2: #ff4fa3;
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
+  --gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --glow: rgba(170, 59, 255, 0.28);
+  --ambient-1: rgba(170, 59, 255, 0.16);
+  --ambient-2: rgba(255, 79, 163, 0.13);
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -34,15 +40,20 @@
   :root {
     --text: #9ca3af;
     --text-h: #f3f4f6;
-    --bg: #16171d;
+    --bg: #0b0b10;
+    --surface: #16171f;
     --border: #2e303a;
     --code-bg: #1f2028;
     --accent: #c084fc;
+    --accent-2: #ff6fb5;
     --accent-bg: rgba(192, 132, 252, 0.15);
     --accent-border: rgba(192, 132, 252, 0.5);
     --social-bg: rgba(47, 48, 58, 0.5);
     --shadow:
       rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    --glow: rgba(192, 132, 252, 0.35);
+    --ambient-1: rgba(192, 132, 252, 0.14);
+    --ambient-2: rgba(255, 111, 181, 0.11);
   }
 
   #social .button-icon {
@@ -55,15 +66,21 @@
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  position: relative;
 }
 
 body {
   margin: 0;
+  background:
+    radial-gradient(720px 420px at 12% -8%, var(--ambient-1), transparent 60%),
+    radial-gradient(640px 420px at 100% 0%, var(--ambient-2), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100svh;
 }
 
 h1,
@@ -75,6 +92,7 @@ h2 {
 
 h1 {
   font-size: 56px;
+  font-weight: 700;
   letter-spacing: -1.68px;
   margin: 32px 0;
   @media (max-width: 1024px) {
@@ -108,4 +126,14 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

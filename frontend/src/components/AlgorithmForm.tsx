@@ -25,7 +25,9 @@ export function AlgorithmForm({
 
   return (
     <div className="panel">
-      <h2>2. Choose an algorithm</h2>
+      <h2>
+        <span className="step-badge">2</span> Choose an algorithm
+      </h2>
       <select
         value={selectedName}
         disabled={disabled || algorithms.length === 0}

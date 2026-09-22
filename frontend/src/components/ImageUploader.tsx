@@ -34,7 +34,9 @@ export function ImageUploader({ onImageReady }: Props) {
 
   return (
     <div className="panel">
-      <h2>1. Choose an image</h2>
+      <h2>
+        <span className="step-badge">1</span> Choose an image
+      </h2>
       <div className="uploader-row">
         <button
           type="button"
