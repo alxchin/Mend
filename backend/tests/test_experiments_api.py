@@ -146,3 +146,20 @@ def test_list_experiments_paginated(client, clean_image_id):
 
     assert len(first_page.json()) == 2
     assert len(second_page.json()) == 1
+
+
+def test_get_experiment_result_file_returns_png_bytes(client, clean_image_id):
+    run_response = client.post(
+        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"}
+    )
+    experiment_id = run_response.json()["experiment"]["id"]
+
+    response = client.get(f"/experiments/{experiment_id}/result")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert response.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+def test_get_experiment_result_file_not_found(client):
+    response = client.get("/experiments/999999/result")
+    assert response.status_code == 404

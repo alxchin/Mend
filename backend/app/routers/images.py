@@ -2,6 +2,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from PIL import Image as PILImage
 from sqlalchemy.orm import Session
 
@@ -52,3 +53,14 @@ def get_image(image_id: int, db: Session = Depends(get_db)) -> Image:
     if image is None:
         raise HTTPException(status_code=404, detail="Image not found")
     return image
+
+
+@router.get("/{image_id}/file")
+def get_image_file(image_id: int, db: Session = Depends(get_db)) -> FileResponse:
+    image = db.get(Image, image_id)
+    if image is None:
+        raise HTTPException(status_code=404, detail="Image not found")
+    path = Path(image.storage_path)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Image file not found on disk")
+    return FileResponse(path)
