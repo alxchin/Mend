@@ -53,7 +53,7 @@ export function AlgorithmForm({
                     type="range"
                     min={param.min}
                     max={param.max}
-                    step={param.type === 'int' ? 1 : (param.max - param.min) / 100}
+                    step={param.type === 'int' ? param.step : (param.max - param.min) / 100}
                     value={params[param.name] ?? param.default}
                     disabled={disabled}
                     onChange={(e) =>
@@ -71,7 +71,13 @@ export function AlgorithmForm({
         </>
       )}
 
-      <button type="button" onClick={onRun} disabled={disabled || running || !selected}>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={onRun}
+        disabled={disabled || running || !selected}
+      >
+        {running && <span className="spinner" aria-hidden="true" />}
         {running ? 'Running…' : 'Run'}
       </button>
     </div>

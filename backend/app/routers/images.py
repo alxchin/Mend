@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image as PILImage
+from PIL import UnidentifiedImageError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -25,9 +26,15 @@ def upload_image(file: UploadFile, db: Session = Depends(get_db)) -> Image:
     with dest_path.open("wb") as out:
         out.write(file.file.read())
 
-    with PILImage.open(dest_path) as img:
-        width, height = img.size
-        channels = len(img.getbands())
+    try:
+        with PILImage.open(dest_path) as img:
+            img.verify()
+        with PILImage.open(dest_path) as img:
+            width, height = img.size
+            channels = len(img.getbands())
+    except (UnidentifiedImageError, OSError) as exc:
+        dest_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image") from exc
 
     image = Image(
         filename=file.filename or stored_name,

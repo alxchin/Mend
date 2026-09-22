@@ -41,6 +41,7 @@ export function ImageUploader({ onImageReady }: Props) {
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
         >
+          {uploading && <span className="spinner" aria-hidden="true" />}
           {uploading ? 'Uploading…' : 'Upload image'}
         </button>
         <input

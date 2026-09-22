@@ -15,6 +15,7 @@ export interface ParamSpec {
   default: number
   min: number
   max: number
+  step: number
   help: string
 }
 

@@ -19,6 +19,11 @@ class ParamSpec:
     min: float
     max: float
     help: str
+    # Slider increment. Set to 2 for an int param that must stay odd
+    # (paired with an odd `min`) so the UI can only ever offer valid
+    # values, instead of a slider allowing any integer and the backend
+    # rejecting even ones at run time.
+    step: float = 1
 
 
 @dataclass
@@ -73,7 +78,7 @@ ALGORITHMS: dict[str, AlgorithmSpec] = {
         run=median_denoise,
         params=[
             ParamSpec(
-                "size", "int", default=3, min=3, max=15,
+                "size", "int", default=3, min=3, max=15, step=2,
                 help="Neighborhood size, must be odd. Larger values remove more noise but blur more detail.",
             ),
         ],
@@ -131,7 +136,7 @@ ALGORITHMS: dict[str, AlgorithmSpec] = {
         params=[
             ParamSpec("sigma", "float", default=2.0, min=0.5, max=10.0, help="Blur strength (PSF spread); higher values blur more."),
             ParamSpec(
-                "psf_size", "int", default=15, min=3, max=63,
+                "psf_size", "int", default=15, min=3, max=63, step=2,
                 help="Size of the PSF kernel, must be odd; should comfortably cover the blur's spatial extent.",
             ),
             ParamSpec(
@@ -150,7 +155,7 @@ ALGORITHMS: dict[str, AlgorithmSpec] = {
         run=_wiener_deconvolve,
         params=[
             ParamSpec("sigma", "float", default=2.0, min=0.5, max=10.0, help="PSF spread used to degrade the image."),
-            ParamSpec("psf_size", "int", default=15, min=3, max=63, help="PSF kernel size used to degrade the image, must be odd."),
+            ParamSpec("psf_size", "int", default=15, min=3, max=63, step=2, help="PSF kernel size used to degrade the image, must be odd."),
             ParamSpec(
                 "k", "float", default=0.01, min=0.0, max=1.0,
                 help="Noise-related regularization constant; too small amplifies noise, too large under-sharpens.",

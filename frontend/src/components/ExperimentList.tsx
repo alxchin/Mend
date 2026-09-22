@@ -37,6 +37,7 @@ export function ExperimentList({ refreshSignal, onReload }: Props) {
       <div className="panel-header-row">
         <h2>Past experiments</h2>
         <button type="button" onClick={() => setManualTick((t) => t + 1)} disabled={loading}>
+          {loading && <span className="spinner" aria-hidden="true" />}
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>

@@ -22,6 +22,7 @@ class ParamSpecOut(BaseModel):
     default: float | int
     min: float | int
     max: float | int
+    step: float | int = 1
     help: str
 
 
