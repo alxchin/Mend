@@ -7,6 +7,7 @@ import { ImageUploader } from './components/ImageUploader'
 import { AlgorithmForm } from './components/AlgorithmForm'
 import { BeforeAfterSlider } from './components/BeforeAfterSlider'
 import { MetricsPanel } from './components/MetricsPanel'
+import { Histogram } from './components/Histogram'
 import type { AlgorithmSpec, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
@@ -145,6 +146,12 @@ function App() {
                 <MetricsPanel
                   step={lastRun.response.experiment.steps[0]}
                   hasReference={lastRun.response.experiment.reference_image_id != null}
+                />
+                <h3>Pixel intensity histogram</h3>
+                <Histogram
+                  key={lastRun.response.experiment.id}
+                  beforeUrl={imageFileUrl(lastRun.inputImageId)}
+                  afterUrl={experimentResultUrl(lastRun.response.experiment.id)}
                 />
               </div>
             )}

@@ -237,6 +237,69 @@ input[type='range'] {
   width: 100%;
 }
 
+.histogram {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.histogram-svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.histogram-baseline {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.histogram-bar-before {
+  fill: var(--accent);
+  opacity: 0.22;
+}
+
+.histogram-line-after {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.histogram-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.legend-swatch-area {
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+.legend-swatch-line {
+  width: 14px;
+  height: 0;
+  border-bottom: 2px solid var(--accent);
+}
+
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
