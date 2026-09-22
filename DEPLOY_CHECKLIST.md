@@ -34,3 +34,13 @@ log — this file is what actually gets checked right before deploying.
 - [ ] If Postgres runs via `compose.yaml` in production (rather than a
   managed DB), override `POSTGRES_PASSWORD` via a real `.env` on that host
   — never rely on the `mend`/`mend` local-dev default.
+- [ ] **Uploaded/generated images are on local disk (`backend/storage/`), and
+  most PaaS hosts (Render/Railway/Fly.io) run the backend on an ephemeral
+  filesystem** — a redeploy or restart wipes that directory, silently
+  deleting every image while the DB rows that reference them survive,
+  leaving broken links. This is already PLANNING.md's planned MVP→later
+  tradeoff (local disk now, S3-compatible storage later), not an oversight —
+  but it must actually be addressed (S3-compatible storage, or a host's
+  persistent-volume feature if it offers one and the backend runs as a
+  single instance) before deploying, not discovered after images start
+  disappearing.
