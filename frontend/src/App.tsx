@@ -8,7 +8,8 @@ import { AlgorithmForm } from './components/AlgorithmForm'
 import { BeforeAfterSlider } from './components/BeforeAfterSlider'
 import { MetricsPanel } from './components/MetricsPanel'
 import { Histogram } from './components/Histogram'
-import type { AlgorithmSpec, ExperimentRunResponse, ImageOut } from './types'
+import { ExperimentList } from './components/ExperimentList'
+import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
 type BackendStatus = 'checking' | 'ok' | 'unreachable'
@@ -32,6 +33,7 @@ function App() {
   const [running, setRunning] = useState(false)
   const [runError, setRunError] = useState<string | null>(null)
   const [lastRun, setLastRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
+  const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
 
   useEffect(() => {
     getHealth()
@@ -80,6 +82,7 @@ function App() {
         reference_image_id: referenceImageId,
       })
       setLastRun({ inputImageId, response })
+      setHistoryRefreshSignal((n) => n + 1)
       if (response.generated_image_id != null) {
         const generated = await getImage(response.generated_image_id)
         setImage(generated)
@@ -89,6 +92,26 @@ function App() {
       setRunError(err instanceof Error ? err.message : 'Run failed')
     } finally {
       setRunning(false)
+    }
+  }
+
+  async function handleReloadExperiment(experiment: Experiment) {
+    setRunError(null)
+    try {
+      const inputImage = await getImage(experiment.image_id)
+      setImage(inputImage)
+      setReferenceImageId(experiment.reference_image_id)
+      const step = experiment.steps[0]
+      if (step) {
+        setSelectedAlgorithm(step.algorithm_name)
+        setParams(step.params)
+      }
+      setLastRun({
+        inputImageId: experiment.image_id,
+        response: { experiment, generated_image_id: null, generated_reference_image_id: null },
+      })
+    } catch (err) {
+      setRunError(err instanceof Error ? err.message : 'Failed to reload experiment')
     }
   }
 
@@ -157,6 +180,8 @@ function App() {
             )}
           </>
         )}
+
+        <ExperimentList refreshSignal={historyRefreshSignal} onReload={handleReloadExperiment} />
       </main>
     </div>
   )
