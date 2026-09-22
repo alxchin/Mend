@@ -1,0 +1,132 @@
+import time
+import uuid
+from pathlib import Path
+
+import numpy as np
+from fastapi import APIRouter, Depends, HTTPException
+from PIL import Image as PILImage
+from sqlalchemy.orm import Session
+
+from app.algorithms import ALGORITHMS, build_params
+from app.config import settings
+from app.database import get_db
+from app.models import Experiment, ExperimentStep, Image
+from app.processing.metrics import compute_metrics
+from app.schemas import ExperimentOut, ExperimentRunRequest, ExperimentRunResponse
+
+router = APIRouter(prefix="/experiments", tags=["experiments"])
+
+
+@router.post("/run", response_model=ExperimentRunResponse)
+def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db)) -> ExperimentRunResponse:
+    spec = ALGORITHMS.get(payload.algorithm)
+    if spec is None:
+        raise HTTPException(status_code=400, detail=f"Unknown algorithm '{payload.algorithm}'")
+
+    image_record = db.get(Image, payload.image_id)
+    if image_record is None:
+        raise HTTPException(status_code=404, detail="Image not found")
+
+    reference_record = None
+    if payload.reference_image_id is not None:
+        reference_record = db.get(Image, payload.reference_image_id)
+        if reference_record is None:
+            raise HTTPException(status_code=404, detail="Reference image not found")
+
+    try:
+        params = build_params(spec, payload.params)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    with PILImage.open(image_record.storage_path) as img:
+        image_array = np.array(img)
+
+    try:
+        start = time.perf_counter()
+        result_array = spec.run(image_array, **params)
+        elapsed_ms = (time.perf_counter() - start) * 1000
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    psnr = ssim = mse = None
+    if reference_record is not None:
+        with PILImage.open(reference_record.storage_path) as ref_img:
+            reference_array = np.array(ref_img)
+        if reference_array.shape != result_array.shape:
+            raise HTTPException(
+                status_code=400, detail="Reference image dimensions do not match the result"
+            )
+        metrics = compute_metrics(result_array, reference_array)
+        psnr = metrics["psnr"] if np.isfinite(metrics["psnr"]) else None
+        ssim = metrics["ssim"]
+        mse = metrics["mse"]
+
+    storage_dir = Path(settings.storage_dir)
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    result_filename = f"{uuid.uuid4().hex}.png"
+    result_path = storage_dir / result_filename
+    PILImage.fromarray(result_array).save(result_path)
+
+    experiment = Experiment(image_id=payload.image_id, reference_image_id=payload.reference_image_id)
+    db.add(experiment)
+    db.flush()
+
+    step = ExperimentStep(
+        experiment_id=experiment.id,
+        order_index=0,
+        algorithm_name=payload.algorithm,
+        params=params,
+        result_storage_path=str(result_path),
+        psnr=psnr,
+        ssim=ssim,
+        mse=mse,
+        processing_time_ms=elapsed_ms,
+    )
+    db.add(step)
+
+    generated_image_id = None
+    generated_reference_image_id = None
+    if spec.is_degradation:
+        with PILImage.open(result_path) as degraded_img:
+            width, height = degraded_img.size
+            channels = len(degraded_img.getbands())
+        degraded_image = Image(
+            filename=result_filename,
+            storage_path=str(result_path),
+            width=width,
+            height=height,
+            channels=channels,
+            source_attribution=f"Synthetic degradation of image {payload.image_id}",
+        )
+        db.add(degraded_image)
+        db.flush()
+        generated_image_id = degraded_image.id
+        generated_reference_image_id = payload.image_id
+
+    db.commit()
+    db.refresh(experiment)
+
+    return ExperimentRunResponse(
+        experiment=experiment,
+        generated_image_id=generated_image_id,
+        generated_reference_image_id=generated_reference_image_id,
+    )
+
+
+@router.get("/{experiment_id}", response_model=ExperimentOut)
+def get_experiment(experiment_id: int, db: Session = Depends(get_db)) -> Experiment:
+    experiment = db.get(Experiment, experiment_id)
+    if experiment is None:
+        raise HTTPException(status_code=404, detail="Experiment not found")
+    return experiment
+
+
+@router.get("", response_model=list[ExperimentOut])
+def list_experiments(limit: int = 20, offset: int = 0, db: Session = Depends(get_db)) -> list[Experiment]:
+    return (
+        db.query(Experiment)
+        .order_by(Experiment.id)
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )

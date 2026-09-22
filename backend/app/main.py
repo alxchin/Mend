@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import images
+from app.routers import algorithms, experiments, images
 
 app = FastAPI(title="Mend API")
 
@@ -13,6 +13,8 @@ app.add_middleware(
 )
 
 app.include_router(images.router)
+app.include_router(algorithms.router)
+app.include_router(experiments.router)
 
 
 @app.get("/health")

@@ -1,6 +1,6 @@
 import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ImageOut(BaseModel):
@@ -14,3 +14,56 @@ class ImageOut(BaseModel):
     channels: int
     is_sample: bool
     source_attribution: str | None = None
+
+
+class ParamSpecOut(BaseModel):
+    name: str
+    type: str
+    default: float | int
+    min: float | int
+    max: float | int
+    help: str
+
+
+class AlgorithmOut(BaseModel):
+    name: str
+    label: str
+    description: str
+    params: list[ParamSpecOut]
+
+
+class ExperimentRunRequest(BaseModel):
+    image_id: int
+    algorithm: str
+    params: dict[str, float | int] = Field(default_factory=dict)
+    reference_image_id: int | None = None
+
+
+class ExperimentStepOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_index: int
+    algorithm_name: str
+    params: dict
+    psnr: float | None
+    ssim: float | None
+    mse: float | None
+    processing_time_ms: float | None
+
+
+class ExperimentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    image_id: int
+    reference_image_id: int | None
+    created_at: datetime.datetime
+    notes: str | None
+    steps: list[ExperimentStepOut]
+
+
+class ExperimentRunResponse(BaseModel):
+    experiment: ExperimentOut
+    generated_image_id: int | None = None
+    generated_reference_image_id: int | None = None
