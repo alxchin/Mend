@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mend
+      POSTGRES_PASSWORD: mend
+      POSTGRES_DB: mend
+    ports:
+      - "5432:5432"
+    volumes:
+      - mend-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  mend-postgres-data:

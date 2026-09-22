@@ -1,0 +1,54 @@
+import uuid
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from PIL import Image as PILImage
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database import get_db
+from app.models import Image
+from app.schemas import ImageOut
+
+router = APIRouter(prefix="/images", tags=["images"])
+
+
+@router.post("", response_model=ImageOut)
+def upload_image(file: UploadFile, db: Session = Depends(get_db)) -> Image:
+    suffix = Path(file.filename or "").suffix
+    stored_name = f"{uuid.uuid4().hex}{suffix}"
+    storage_dir = Path(settings.storage_dir)
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    dest_path = storage_dir / stored_name
+
+    with dest_path.open("wb") as out:
+        out.write(file.file.read())
+
+    with PILImage.open(dest_path) as img:
+        width, height = img.size
+        channels = len(img.getbands())
+
+    image = Image(
+        filename=file.filename or stored_name,
+        storage_path=str(dest_path),
+        width=width,
+        height=height,
+        channels=channels,
+    )
+    db.add(image)
+    db.commit()
+    db.refresh(image)
+    return image
+
+
+@router.get("/samples", response_model=list[ImageOut])
+def list_samples(db: Session = Depends(get_db)) -> list[Image]:
+    return db.query(Image).filter(Image.is_sample.is_(True)).all()
+
+
+@router.get("/{image_id}", response_model=ImageOut)
+def get_image(image_id: int, db: Session = Depends(get_db)) -> Image:
+    image = db.get(Image, image_id)
+    if image is None:
+        raise HTTPException(status_code=404, detail="Image not found")
+    return image
