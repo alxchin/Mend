@@ -1,11 +1,36 @@
 import { useEffect, useState } from 'react'
 import { getHealth } from './api/health'
+import { listAlgorithms } from './api/algorithms'
+import { experimentResultUrl, runExperiment } from './api/experiments'
+import { getImage, imageFileUrl } from './api/images'
+import { ImageUploader } from './components/ImageUploader'
+import { AlgorithmForm } from './components/AlgorithmForm'
+import { BeforeAfterSlider } from './components/BeforeAfterSlider'
+import { MetricsPanel } from './components/MetricsPanel'
+import type { AlgorithmSpec, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
 type BackendStatus = 'checking' | 'ok' | 'unreachable'
 
+function defaultParams(spec: AlgorithmSpec | undefined): Record<string, number> {
+  if (!spec) return {}
+  return Object.fromEntries(spec.params.map((p) => [p.name, p.default]))
+}
+
 function App() {
   const [status, setStatus] = useState<BackendStatus>('checking')
+  const [algorithms, setAlgorithms] = useState<AlgorithmSpec[]>([])
+  const [algorithmsError, setAlgorithmsError] = useState<string | null>(null)
+
+  const [image, setImage] = useState<ImageOut | null>(null)
+  const [referenceImageId, setReferenceImageId] = useState<number | null>(null)
+
+  const [selectedAlgorithm, setSelectedAlgorithm] = useState<string>('')
+  const [params, setParams] = useState<Record<string, number>>({})
+
+  const [running, setRunning] = useState(false)
+  const [runError, setRunError] = useState<string | null>(null)
+  const [lastRun, setLastRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
 
   useEffect(() => {
     getHealth()
@@ -13,19 +38,120 @@ function App() {
       .catch(() => setStatus('unreachable'))
   }, [])
 
+  useEffect(() => {
+    listAlgorithms()
+      .then((list) => {
+        setAlgorithms(list)
+        if (list.length > 0) {
+          setSelectedAlgorithm(list[0].name)
+          setParams(defaultParams(list[0]))
+        }
+      })
+      .catch((err) => setAlgorithmsError(err instanceof Error ? err.message : 'Failed to load algorithms'))
+  }, [])
+
+  function handleImageReady(nextImage: ImageOut) {
+    setImage(nextImage)
+    setReferenceImageId(null)
+    setLastRun(null)
+    setRunError(null)
+  }
+
+  function handleSelectAlgorithm(name: string) {
+    setSelectedAlgorithm(name)
+    setParams(defaultParams(algorithms.find((a) => a.name === name)))
+  }
+
+  function handleParamChange(name: string, value: number) {
+    setParams((prev) => ({ ...prev, [name]: value }))
+  }
+
+  async function handleRun() {
+    if (!image) return
+    setRunning(true)
+    setRunError(null)
+    const inputImageId = image.id
+    try {
+      const response = await runExperiment({
+        image_id: inputImageId,
+        algorithm: selectedAlgorithm,
+        params,
+        reference_image_id: referenceImageId,
+      })
+      setLastRun({ inputImageId, response })
+      if (response.generated_image_id != null) {
+        const generated = await getImage(response.generated_image_id)
+        setImage(generated)
+        setReferenceImageId(response.generated_reference_image_id)
+      }
+    } catch (err) {
+      setRunError(err instanceof Error ? err.message : 'Run failed')
+    } finally {
+      setRunning(false)
+    }
+  }
+
   return (
-    <section id="center">
-      <h1>Mend</h1>
-      <p>Interactive image processing & reconstruction lab.</p>
-      <p>
-        Backend:{' '}
-        <strong data-status={status}>
-          {status === 'checking' && 'checking...'}
-          {status === 'ok' && 'connected'}
-          {status === 'unreachable' && 'unreachable'}
-        </strong>
-      </p>
-    </section>
+    <div id="center">
+      <header className="app-header">
+        <h1>Mend</h1>
+        <p>Interactive image processing &amp; reconstruction lab.</p>
+        <p className="backend-status">
+          Backend:{' '}
+          <strong data-status={status}>
+            {status === 'checking' && 'checking...'}
+            {status === 'ok' && 'connected'}
+            {status === 'unreachable' && 'unreachable'}
+          </strong>
+        </p>
+      </header>
+
+      <main className="workspace">
+        <ImageUploader onImageReady={handleImageReady} />
+
+        {algorithmsError && <p className="error">{algorithmsError}</p>}
+
+        {image && (
+          <>
+            <div className="panel">
+              <h2>Working image</h2>
+              <p className="hint">
+                {image.filename} — {image.width}×{image.height}
+                {referenceImageId != null && ' — comparing against a known clean reference'}
+              </p>
+              <img className="working-thumb" src={imageFileUrl(image.id)} alt={image.filename} />
+            </div>
+
+            <AlgorithmForm
+              algorithms={algorithms}
+              selectedName={selectedAlgorithm}
+              params={params}
+              running={running}
+              disabled={algorithms.length === 0}
+              onSelect={handleSelectAlgorithm}
+              onParamChange={handleParamChange}
+              onRun={handleRun}
+            />
+
+            {runError && <p className="error">{runError}</p>}
+
+            {lastRun && (
+              <div className="panel">
+                <h2>3. Result</h2>
+                <BeforeAfterSlider
+                  beforeUrl={imageFileUrl(lastRun.inputImageId)}
+                  afterUrl={experimentResultUrl(lastRun.response.experiment.id)}
+                />
+                <MetricsPanel
+                  step={lastRun.response.experiment.steps[0]}
+                  hasReference={lastRun.response.experiment.reference_image_id != null}
+                />
+              </div>
+            )}
+          </>
+        )}
+      </main>
+    </div>
   )
 }
 
