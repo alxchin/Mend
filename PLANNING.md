@@ -168,7 +168,7 @@ GET    /experiments               # list saved experiments (paginated)
 | 11 | Styling pass, error handling, loading states, edge cases |
 | 12 | Tests for the DSP core |
 | 13 | README with math explained, architecture diagram, screenshots/GIF |
-| 14 | Deploy + buffer day |
+| 14 | Deploy + buffer day — see [DEPLOY_CHECKLIST.md](DEPLOY_CHECKLIST.md) first |
 
 ## 9. Post-MVP Roadmap (ongoing, no deadline)
 
