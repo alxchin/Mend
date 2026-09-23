@@ -24,7 +24,7 @@ export function AlgorithmForm({
   const selected = algorithms.find((a) => a.name === selectedName)
 
   return (
-    <div className="panel">
+    <div className="panel" id="algorithm-step">
       <h2>
         <span className="step-badge">2</span> Choose an algorithm
       </h2>

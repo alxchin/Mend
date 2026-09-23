@@ -9,6 +9,8 @@ import { BeforeAfterSlider } from './components/BeforeAfterSlider'
 import { MetricsPanel } from './components/MetricsPanel'
 import { Histogram } from './components/Histogram'
 import { ExperimentList } from './components/ExperimentList'
+import { AlgorithmShowcase } from './components/AlgorithmShowcase'
+import { SpectrumBars } from './components/SpectrumBars'
 import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
@@ -95,6 +97,20 @@ function App() {
     }
   }
 
+  function scrollToStep(id: string) {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('panel-pulse')
+    window.setTimeout(() => el.classList.remove('panel-pulse'), 1200)
+  }
+
+  function handleShowcasePick(name: string) {
+    setSelectedAlgorithm(name)
+    setParams(defaultParams(algorithms.find((a) => a.name === name)))
+    scrollToStep(image ? 'algorithm-step' : 'image-step')
+  }
+
   async function handleReloadExperiment(experiment: Experiment) {
     setRunError(null)
     try {
@@ -118,8 +134,12 @@ function App() {
   return (
     <div id="center">
       <header className="app-header">
+        <SpectrumBars />
         <h1>Mend</h1>
-        <p>Interactive image processing &amp; reconstruction lab.</p>
+        <p className="app-tagline">
+          Denoising, sharpening, CLAHE, FFT analysis, and Wiener deconvolution — implemented
+          from the FFT/PSF math up, with PSNR/SSIM/MSE to prove a reconstruction actually helped.
+        </p>
         <p className="backend-status">
           <span className="status-dot" data-status={status} aria-hidden="true" />
           Backend:{' '}
@@ -130,6 +150,8 @@ function App() {
           </strong>
         </p>
       </header>
+
+      <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 
       <main className="workspace">
         <ImageUploader onImageReady={handleImageReady} />

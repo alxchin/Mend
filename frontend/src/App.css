@@ -41,6 +41,141 @@
   animation: fadeInUp 0.5s ease both;
 }
 
+.app-tagline {
+  color: var(--text);
+  font-size: 15px;
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+@keyframes barPulse {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.spectrum-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  height: 40px;
+  margin: 0 auto 6px;
+  max-width: 360px;
+  opacity: 0.6;
+}
+
+.spectrum-bar {
+  width: 4px;
+  height: var(--h);
+  border-radius: 2px 2px 0 0;
+  background: var(--gradient);
+  transform-origin: bottom;
+  animation: barPulse 2.6s ease-in-out infinite;
+}
+
+.showcase {
+  max-width: 720px;
+  margin: 4px auto 0;
+  padding: 0 20px;
+  width: 100%;
+  box-sizing: border-box;
+  animation: fadeInUp 0.5s ease both;
+  animation-delay: 0.1s;
+
+  @media (max-width: 1024px) {
+    padding: 0 16px;
+  }
+}
+
+.showcase-kicker {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  margin: 0 0 14px;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.showcase-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  font-weight: normal;
+  animation: fadeInUp 0.5s ease both;
+  transition: transform 0.18s, box-shadow 0.2s, border-color 0.18s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 14px 30px -16px var(--glow);
+  }
+}
+
+.showcase-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gradient);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.showcase-label {
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--text-h);
+}
+
+.showcase-desc {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+@keyframes panelPulse {
+  0%,
+  100% {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 32px -20px rgba(0, 0, 0, 0.25);
+    border-color: var(--border);
+  }
+  30% {
+    box-shadow: 0 0 0 4px var(--glow);
+    border-color: var(--accent);
+  }
+}
+
+.panel.panel-pulse {
+  animation: panelPulse 1.2s ease;
+}
+
 .app-header h1 {
   background: var(--gradient);
   -webkit-background-clip: text;
