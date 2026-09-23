@@ -2,6 +2,21 @@ def _signup(client, email="user@example.com", password="hunter22"):
     return client.post("/auth/signup", json={"email": email, "password": password})
 
 
+def test_rate_limit_cannot_be_dodged_with_a_spoofed_forwarded_for_header(client):
+    codes = [
+        client.post(
+            "/auth/login",
+            json={"email": "nobody@example.com", "password": "wrongpass1"},
+            # Client-controlled left side changes every request; the last
+            # hop (added by the platform proxy) stays the same.
+            headers={"X-Forwarded-For": f"198.51.100.{i}, 203.0.113.9"},
+        ).status_code
+        for i in range(7)
+    ]
+    assert codes[:5] == [401] * 5
+    assert codes[5:] == [429, 429]
+
+
 def test_signup_creates_user_and_token(client):
     response = _signup(client)
     assert response.status_code == 200, response.text
