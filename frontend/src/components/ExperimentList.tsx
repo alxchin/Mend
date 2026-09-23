@@ -8,10 +8,9 @@ interface Props {
   user: UserOut | null
   refreshSignal: number
   onReload: (experiment: Experiment) => void
-  onOpenAuth: () => void
 }
 
-export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Props) {
+export function ExperimentList({ user, refreshSignal, onReload }: Props) {
   const [experiments, setExperiments] = useState<Experiment[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -57,17 +56,7 @@ export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Pr
     }
   }
 
-  if (!user) {
-    return (
-      <div className="panel">
-        <h2>Past experiments</h2>
-        <p className="hint">Sign in to save and revisit your experiment history.</p>
-        <button type="button" onClick={onOpenAuth}>
-          Sign in
-        </button>
-      </div>
-    )
-  }
+  if (!user) return null
 
   return (
     <div className="panel">

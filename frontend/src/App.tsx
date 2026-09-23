@@ -400,12 +400,7 @@ function App() {
           </>
         )}
 
-        <ExperimentList
-          user={user}
-          refreshSignal={historyRefreshSignal}
-          onReload={handleReloadExperiment}
-          onOpenAuth={() => openAuthModal('login')}
-        />
+        <ExperimentList user={user} refreshSignal={historyRefreshSignal} onReload={handleReloadExperiment} />
       </main>
 
       <FinalCta />
