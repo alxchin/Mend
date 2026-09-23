@@ -8,6 +8,7 @@ bcrypt==5.0.0
 resend==2.47.0
 slowapi==0.1.9
 alembic==1.13.3
+boto3==1.43.100
 Pillow==12.3.0
 numpy==2.5.3
 scipy==1.18.1

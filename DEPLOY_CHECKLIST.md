@@ -79,13 +79,14 @@ question all depend on which host and what config format it wants.
 - [ ] If Postgres runs via `compose.yaml` in production (rather than a
   managed DB), override `POSTGRES_PASSWORD` via a real `.env` on that host
   — never rely on the `mend`/`mend` local-dev default.
-- [ ] **Uploaded/generated images are on local disk (`backend/storage/`), and
-  most PaaS hosts (Render/Railway/Fly.io) run the backend on an ephemeral
-  filesystem** — a redeploy or restart wipes that directory, silently
-  deleting every image while the DB rows that reference them survive,
-  leaving broken links. This is already PLANNING.md's planned MVP→later
-  tradeoff (local disk now, S3-compatible storage later), not an oversight —
-  but it must actually be addressed (S3-compatible storage, or a host's
-  persistent-volume feature if it offers one and the backend runs as a
-  single instance) before deploying, not discovered after images start
-  disappearing.
+- [x] ~~Uploaded/generated images are on local disk~~ Code done 2026-09-23:
+  `backend/app/storage.py` stores images in any S3-compatible bucket when
+  `S3_BUCKET` is set (Supabase Storage chosen — no card needed), falling
+  back to local disk when blank (dev). Free hosts wipe local disk on every
+  deploy, restart, and idle spin-down, so production **must** have all
+  five `S3_*` vars set on the host or images will silently vanish.
+  - [ ] **Still need to:** create the private `mend-images` bucket + S3
+    access keys in Supabase, and set `S3_ENDPOINT_URL`, `S3_REGION`,
+    `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` on Render.
+  - Note: Supabase free projects pause after ~1 week of inactivity;
+    images are unavailable until un-paused from the dashboard.

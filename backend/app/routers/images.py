@@ -1,14 +1,14 @@
-import uuid
+import io
+import mimetypes
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from PIL import Image as PILImage
 from PIL import UnidentifiedImageError
 from sqlalchemy.orm import Session
 
+from app import storage
 from app.auth import get_optional_user
-from app.config import settings
 from app.database import get_db
 from app.models import Image, User
 from app.schemas import ImageOut
@@ -25,30 +25,26 @@ def upload_image(
     current_user: User | None = Depends(get_optional_user),
 ) -> Image:
     suffix = Path(file.filename or "").suffix
-    stored_name = f"{uuid.uuid4().hex}{suffix}"
-    storage_dir = Path(settings.storage_dir)
-    storage_dir.mkdir(parents=True, exist_ok=True)
-    dest_path = storage_dir / stored_name
 
     contents = file.file.read(MAX_UPLOAD_BYTES + 1)
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File too large (20 MB max)")
-    with dest_path.open("wb") as out:
-        out.write(contents)
 
+    # Validate before storing anything, so a rejected upload leaves no orphan.
     try:
-        with PILImage.open(dest_path) as img:
+        with PILImage.open(io.BytesIO(contents)) as img:
             img.verify()
-        with PILImage.open(dest_path) as img:
+        with PILImage.open(io.BytesIO(contents)) as img:
             width, height = img.size
             channels = len(img.getbands())
     except (UnidentifiedImageError, OSError) as exc:
-        dest_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Uploaded file is not a valid image") from exc
 
+    location = storage.save_bytes(contents, suffix=suffix)
+
     image = Image(
-        filename=file.filename or stored_name,
-        storage_path=str(dest_path),
+        filename=file.filename or Path(location).name,
+        storage_path=location,
         width=width,
         height=height,
         channels=channels,
@@ -78,11 +74,13 @@ def get_image(image_id: int, db: Session = Depends(get_db)) -> Image:
 
 
 @router.get("/{image_id}/file")
-def get_image_file(image_id: int, db: Session = Depends(get_db)) -> FileResponse:
+def get_image_file(image_id: int, db: Session = Depends(get_db)) -> Response:
     image = db.get(Image, image_id)
     if image is None:
         raise HTTPException(status_code=404, detail="Image not found")
-    path = Path(image.storage_path)
-    if not path.exists():
-        raise HTTPException(status_code=404, detail="Image file not found on disk")
-    return FileResponse(path)
+    try:
+        data = storage.load_bytes(image.storage_path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Image file not found in storage") from exc
+    media_type = mimetypes.guess_type(image.storage_path)[0] or "application/octet-stream"
+    return Response(content=data, media_type=media_type, headers={"Cache-Control": "public, max-age=3600"})

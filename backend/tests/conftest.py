@@ -13,6 +13,14 @@ from app.limiter import limiter
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _never_use_real_object_storage(monkeypatch):
+    """backend/.env may hold real S3 credentials for local dev; without this,
+    any test that stores an image would write to the real bucket. Tests that
+    want S3 behavior opt in explicitly with a fake client (see test_storage.py)."""
+    monkeypatch.setattr(settings, "s3_bucket", "")
+
+
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     """A TestClient wired to a fresh in-memory SQLite DB (shared across

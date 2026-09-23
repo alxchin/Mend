@@ -1,16 +1,15 @@
+import io
 import time
-import uuid
 from pathlib import Path
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from PIL import Image as PILImage
 from sqlalchemy.orm import Session
 
+from app import storage
 from app.algorithms import ALGORITHMS, build_params
 from app.auth import get_current_user, get_optional_user
-from app.config import settings
 from app.database import get_db
 from app.limiter import limiter
 from app.models import Experiment, ExperimentStep, Image, User
@@ -18,6 +17,11 @@ from app.processing.metrics import compute_metrics
 from app.schemas import ExperimentOut, ExperimentRunRequest, ExperimentRunResponse
 
 router = APIRouter(prefix="/experiments", tags=["experiments"])
+
+
+def _load_array(location: str) -> np.ndarray:
+    with PILImage.open(io.BytesIO(storage.load_bytes(location))) as img:
+        return np.array(img)
 
 
 @router.post("/run", response_model=ExperimentRunResponse)
@@ -47,8 +51,10 @@ def run_experiment(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    with PILImage.open(image_record.storage_path) as img:
-        image_array = np.array(img)
+    try:
+        image_array = _load_array(image_record.storage_path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Image file not found in storage") from exc
 
     try:
         start = time.perf_counter()
@@ -59,8 +65,10 @@ def run_experiment(
 
     psnr = ssim = mse = None
     if reference_record is not None:
-        with PILImage.open(reference_record.storage_path) as ref_img:
-            reference_array = np.array(ref_img)
+        try:
+            reference_array = _load_array(reference_record.storage_path)
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="Reference image file not found in storage") from exc
         if reference_array.shape != result_array.shape:
             raise HTTPException(
                 status_code=400, detail="Reference image dimensions do not match the result"
@@ -70,11 +78,13 @@ def run_experiment(
         ssim = metrics["ssim"]
         mse = metrics["mse"]
 
-    storage_dir = Path(settings.storage_dir)
-    storage_dir.mkdir(parents=True, exist_ok=True)
-    result_filename = f"{uuid.uuid4().hex}.png"
-    result_path = storage_dir / result_filename
-    PILImage.fromarray(result_array).save(result_path)
+    result_image = PILImage.fromarray(result_array)
+    width, height = result_image.size
+    channels = len(result_image.getbands())
+    buffer = io.BytesIO()
+    result_image.save(buffer, format="PNG")
+    result_location = storage.save_bytes(buffer.getvalue(), suffix=".png")
+    result_filename = Path(result_location).name
 
     experiment = Experiment(
         image_id=payload.image_id,
@@ -89,7 +99,7 @@ def run_experiment(
         order_index=0,
         algorithm_name=payload.algorithm,
         params=params,
-        result_storage_path=str(result_path),
+        result_storage_path=result_location,
         psnr=psnr,
         ssim=ssim,
         mse=mse,
@@ -100,12 +110,9 @@ def run_experiment(
     generated_image_id = None
     generated_reference_image_id = None
     if spec.is_degradation:
-        with PILImage.open(result_path) as degraded_img:
-            width, height = degraded_img.size
-            channels = len(degraded_img.getbands())
         degraded_image = Image(
             filename=result_filename,
-            storage_path=str(result_path),
+            storage_path=result_location,
             width=width,
             height=height,
             channels=channels,
@@ -160,13 +167,14 @@ def list_experiments(
 
 
 @router.get("/{experiment_id}/result")
-def get_experiment_result_file(experiment_id: int, db: Session = Depends(get_db)) -> FileResponse:
+def get_experiment_result_file(experiment_id: int, db: Session = Depends(get_db)) -> Response:
     experiment = db.get(Experiment, experiment_id)
     if experiment is None:
         raise HTTPException(status_code=404, detail="Experiment not found")
     if not experiment.steps:
         raise HTTPException(status_code=404, detail="Experiment has no steps")
-    path = Path(experiment.steps[0].result_storage_path)
-    if not path.exists():
-        raise HTTPException(status_code=404, detail="Result file not found on disk")
-    return FileResponse(path)
+    try:
+        data = storage.load_bytes(experiment.steps[0].result_storage_path)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Result file not found in storage") from exc
+    return Response(content=data, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})

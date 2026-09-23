@@ -1,10 +1,10 @@
-from pathlib import Path
+import io
 
 from PIL import Image as PILImage
 from skimage import data as skdata
 from sqlalchemy.orm import Session
 
-from app.config import settings
+from app import storage
 from app.models import Image
 
 # All five are bundled directly with scikit-image (no network fetch at
@@ -31,18 +31,16 @@ def seed_sample_images(db: Session) -> None:
     if already_seeded:
         return
 
-    storage_dir = Path(settings.storage_dir)
-    storage_dir.mkdir(parents=True, exist_ok=True)
-
     for filename, loader, attribution in SAMPLE_SPECS:
         pil_image = PILImage.fromarray(loader())
-        dest_path = storage_dir / f"sample-{filename}"
-        pil_image.save(dest_path)
+        buffer = io.BytesIO()
+        pil_image.save(buffer, format="PNG")
+        location = storage.save_named(f"sample-{filename}", buffer.getvalue())
 
         db.add(
             Image(
                 filename=filename,
-                storage_path=str(dest_path),
+                storage_path=location,
                 width=pil_image.width,
                 height=pil_image.height,
                 channels=len(pil_image.getbands()),
