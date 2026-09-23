@@ -13,6 +13,14 @@ const base = {
   strokeLinejoin: 'round' as const,
 }
 
+export function LogoMark(props: IconProps) {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M3 15 7 5l4 9 3-6 3 8 4-11" />
+    </svg>
+  )
+}
+
 export function DenoiseIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

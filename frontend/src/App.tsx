@@ -10,7 +10,8 @@ import { MetricsPanel } from './components/MetricsPanel'
 import { Histogram } from './components/Histogram'
 import { ExperimentList } from './components/ExperimentList'
 import { AlgorithmShowcase } from './components/AlgorithmShowcase'
-import { SpectrumBars } from './components/SpectrumBars'
+import { Nav } from './components/Nav'
+import { Hero } from './components/Hero'
 import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
@@ -132,28 +133,13 @@ function App() {
   }
 
   return (
-    <div id="center">
-      <header className="app-header">
-        <SpectrumBars />
-        <h1>Mend</h1>
-        <p className="app-tagline">
-          Denoising, sharpening, CLAHE, FFT analysis, and Wiener deconvolution — implemented
-          from the FFT/PSF math up, with PSNR/SSIM/MSE to prove a reconstruction actually helped.
-        </p>
-        <p className="backend-status">
-          <span className="status-dot" data-status={status} aria-hidden="true" />
-          Backend:{' '}
-          <strong data-status={status}>
-            {status === 'checking' && 'checking...'}
-            {status === 'ok' && 'connected'}
-            {status === 'unreachable' && 'unreachable'}
-          </strong>
-        </p>
-      </header>
+    <>
+      <Nav />
+      <Hero status={status} />
 
       <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 
-      <main className="workspace">
+      <main className="workspace" id="playground">
         <ImageUploader onImageReady={handleImageReady} />
 
         {algorithmsError && <p className="error">{algorithmsError}</p>}
@@ -208,7 +194,7 @@ function App() {
 
         <ExperimentList refreshSignal={historyRefreshSignal} onReload={handleReloadExperiment} />
       </main>
-    </div>
+    </>
   )
 }
 

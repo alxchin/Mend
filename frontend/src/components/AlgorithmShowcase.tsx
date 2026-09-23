@@ -11,7 +11,7 @@ export function AlgorithmShowcase({ algorithms, onPick }: Props) {
   if (algorithms.length === 0) return null
 
   return (
-    <section className="showcase" aria-label="What Mend can do">
+    <section className="showcase" id="features" aria-label="What Mend can do">
       <p className="showcase-kicker">Six algorithms. Each one implemented from the math up.</p>
       <div className="showcase-grid">
         {algorithms.map((alg, i) => {

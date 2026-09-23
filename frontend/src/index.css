@@ -62,8 +62,7 @@
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
+  width: 100%;
   margin: 0 auto;
   text-align: center;
   min-height: 100svh;
@@ -71,6 +70,10 @@
   flex-direction: column;
   box-sizing: border-box;
   position: relative;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -129,6 +132,10 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
