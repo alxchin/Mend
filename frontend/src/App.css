@@ -71,13 +71,15 @@
 .nav-brand-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
   line-height: 1;
 }
 
 .nav-name {
   font-weight: 800;
-  font-size: 16.5px;
+  font-size: 19px;
   color: var(--text-h);
 }
 
