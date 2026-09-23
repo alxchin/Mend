@@ -5,7 +5,7 @@ import numpy as np
 
 from app.processing.blur import gaussian_psf, simulate_blur
 from app.processing.clahe import clahe
-from app.processing.denoise import gaussian_denoise, median_denoise
+from app.processing.denoise import median_denoise
 from app.processing.fft_view import fft_magnitude_spectrum
 from app.processing.sharpen import unsharp_mask
 from app.processing.wiener import wiener_deconvolve
@@ -56,18 +56,6 @@ def _wiener_deconvolve(image: np.ndarray, sigma: float = 2.0, psf_size: int = 15
 
 
 ALGORITHMS: dict[str, AlgorithmSpec] = {
-    "gaussian_denoise": AlgorithmSpec(
-        name="gaussian_denoise",
-        label="Gaussian Denoise",
-        description="Smooths the image with a Gaussian kernel to reduce noise, at the cost of blurring edges.",
-        run=gaussian_denoise,
-        params=[
-            ParamSpec(
-                "sigma", "float", default=1.0, min=0.1, max=10.0,
-                help="Higher values remove more noise but blur edges more aggressively.",
-            ),
-        ],
-    ),
     "median_denoise": AlgorithmSpec(
         name="median_denoise",
         label="Median Denoise",

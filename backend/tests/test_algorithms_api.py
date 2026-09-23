@@ -8,10 +8,12 @@ def test_list_algorithms_returns_all_registered(client):
     body = response.json()
     assert {entry["name"] for entry in body} == set(ALGORITHMS.keys())
 
-    gaussian = next(entry for entry in body if entry["name"] == "gaussian_denoise")
-    assert gaussian["params"][0]["name"] == "sigma"
-    assert gaussian["params"][0]["default"] == 1.0
-    assert "help" in gaussian["params"][0]
+    median = next(entry for entry in body if entry["name"] == "median_denoise")
+    assert median["params"][0]["name"] == "size"
+    assert median["params"][0]["default"] == 3
+    assert "help" in median["params"][0]
+
+    assert "gaussian_denoise" not in {entry["name"] for entry in body}
 
 
 def test_fft_view_has_no_params(client):
@@ -38,5 +40,5 @@ def test_odd_only_int_params_have_step_two(client):
 
 def test_regular_float_params_default_to_step_one(client):
     response = client.get("/algorithms")
-    gaussian = next(entry for entry in response.json() if entry["name"] == "gaussian_denoise")
-    assert gaussian["params"][0]["step"] == 1
+    unsharp = next(entry for entry in response.json() if entry["name"] == "unsharp_mask")
+    assert unsharp["params"][0]["step"] == 1

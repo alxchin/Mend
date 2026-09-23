@@ -50,6 +50,9 @@ function App() {
   const [lastRun, setLastRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
   const autoRunTriggered = useRef(false)
+  // The hero keeps showing its static preview until the whole two-step demo
+  // has finished, so visitors never see the intermediate blur-only result.
+  const [heroDemoSettled, setHeroDemoSettled] = useState(false)
 
   const [user, setUser] = useState<UserOut | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
@@ -259,7 +262,7 @@ function App() {
     if (autoRunTriggered.current) return
     if (!image || algorithms.length === 0) return
     autoRunTriggered.current = true
-    void runHeroDemo(image.id)
+    void runHeroDemo(image.id).finally(() => setHeroDemoSettled(true))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [image, algorithms])
 
@@ -285,6 +288,11 @@ function App() {
 
   async function handleReloadExperiment(experiment: Experiment) {
     setRunError(null)
+    const usedAlgorithm = experiment.steps[0]?.algorithm_name
+    if (usedAlgorithm && !algorithms.some((a) => a.name === usedAlgorithm)) {
+      setRunError('That experiment used an algorithm that is no longer available, so it can’t be reloaded.')
+      return
+    }
     try {
       const inputImage = await getImage(experiment.image_id)
       setImage(inputImage)
@@ -330,6 +338,7 @@ function App() {
         image={image}
         lastRun={lastRun}
         running={running}
+        demoSettled={heroDemoSettled}
         onFilterPick={handleHeroFilterPick}
       />
 

@@ -78,7 +78,7 @@ def test_full_upload_run_fetch_flow_in_s3_mode(client, s3, tmp_path):
     assert file_response.headers["content-type"] == "image/png"
     assert file_response.content == buffer.getvalue()
 
-    run = client.post("/experiments/run", json={"image_id": image_id, "algorithm": "gaussian_denoise"})
+    run = client.post("/experiments/run", json={"image_id": image_id, "algorithm": "median_denoise"})
     assert run.status_code == 200, run.text
     experiment_id = run.json()["experiment"]["id"]
 

@@ -2,7 +2,6 @@ import type { ReactElement } from 'react'
 import {
   BlurIcon,
   ClaheIcon,
-  DenoiseIcon,
   FftIcon,
   MedianIcon,
   SharpenIcon,
@@ -11,7 +10,6 @@ import {
 } from './icons'
 
 export const ALGORITHM_ICONS: Record<string, (props: IconProps) => ReactElement> = {
-  gaussian_denoise: DenoiseIcon,
   median_denoise: MedianIcon,
   unsharp_mask: SharpenIcon,
   clahe: ClaheIcon,

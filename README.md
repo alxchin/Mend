@@ -14,8 +14,6 @@ frequency-domain formula. PSNR/SSIM/MSE are computed against the original
 clean image, which the app tracks automatically through the degrade →
 reconstruct pipeline.*
 
-![Gaussian denoising removing sensor-style noise from a photo](docs/screenshots/gaussian-denoise.png)
-
 ## Origin story
 
 During a Medical Physics degree, techniques like Fourier transforms, Wiener
@@ -45,7 +43,7 @@ tests:
 
 | Algorithm | What it does |
 |---|---|
-| Gaussian / median denoise | Smooths noise via a Gaussian kernel or neighborhood median |
+| Median denoise | Replaces each pixel with its neighborhood median — removes salt-and-pepper noise while preserving edges better than a blur |
 | Unsharp masking | Sharpens by subtracting a blurred copy and amplifying the difference |
 | CLAHE | Contrast-limited adaptive histogram equalization — boosts local contrast without amplifying noise in flat regions the way global equalization does |
 | FFT magnitude spectrum | Log-scaled, zero-frequency-centered view of an image's dominant spatial frequencies |

@@ -1,14 +1,14 @@
-def test_run_gaussian_denoise_creates_experiment_and_step(client, clean_image_id):
+def test_run_median_denoise_creates_experiment_and_step(client, clean_image_id):
     response = client.post(
         "/experiments/run",
-        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise", "params": {"sigma": 1.5}},
+        json={"image_id": clean_image_id, "algorithm": "median_denoise", "params": {"size": 5}},
     )
     assert response.status_code == 200, response.text
 
     body = response.json()
     step = body["experiment"]["steps"][0]
-    assert step["algorithm_name"] == "gaussian_denoise"
-    assert step["params"] == {"sigma": 1.5}
+    assert step["algorithm_name"] == "median_denoise"
+    assert step["params"] == {"size": 5}
     assert step["psnr"] is None  # no reference_image_id given
     assert step["processing_time_ms"] > 0
     assert body["generated_image_id"] is None
@@ -49,7 +49,7 @@ def test_run_unknown_algorithm_returns_400(client, clean_image_id):
 
 def test_run_missing_image_returns_404(client):
     response = client.post(
-        "/experiments/run", json={"image_id": 999999, "algorithm": "gaussian_denoise"}
+        "/experiments/run", json={"image_id": 999999, "algorithm": "median_denoise"}
     )
     assert response.status_code == 404
 
@@ -57,7 +57,7 @@ def test_run_missing_image_returns_404(client):
 def test_run_missing_reference_image_returns_404(client, clean_image_id):
     response = client.post(
         "/experiments/run",
-        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise", "reference_image_id": 999999},
+        json={"image_id": clean_image_id, "algorithm": "median_denoise", "reference_image_id": 999999},
     )
     assert response.status_code == 404
 
@@ -65,7 +65,7 @@ def test_run_missing_reference_image_returns_404(client, clean_image_id):
 def test_run_rejects_unknown_param(client, clean_image_id):
     response = client.post(
         "/experiments/run",
-        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise", "params": {"not_a_param": 1}},
+        json={"image_id": clean_image_id, "algorithm": "median_denoise", "params": {"not_a_param": 1}},
     )
     assert response.status_code == 400
 
@@ -123,7 +123,7 @@ def test_wiener_deconvolve_round_trip_computes_metrics(client, clean_image_id):
 
 def test_get_experiment_by_id(client, clean_image_id):
     run_response = client.post(
-        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"}
+        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "median_denoise"}
     )
     experiment_id = run_response.json()["experiment"]["id"]
 
@@ -145,7 +145,7 @@ def test_list_experiments_paginated(client, clean_image_id):
     for _ in range(3):
         run = client.post(
             "/experiments/run",
-            json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+            json={"image_id": clean_image_id, "algorithm": "median_denoise"},
             headers=headers,
         )
         run_ids.append(run.json()["experiment"]["id"])
@@ -185,7 +185,7 @@ def test_list_experiments_scoped_per_user(client, clean_image_id):
 
     client.post(
         "/experiments/run",
-        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+        json={"image_id": clean_image_id, "algorithm": "median_denoise"},
         headers=headers_a,
     )
 
@@ -198,7 +198,7 @@ def test_list_experiments_scoped_per_user(client, clean_image_id):
 
 def test_run_experiment_anonymous_still_works(client, clean_image_id):
     response = client.post(
-        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"}
+        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "median_denoise"}
     )
     assert response.status_code == 200, response.text
 
@@ -210,7 +210,7 @@ def test_run_experiment_stamps_authenticated_user(client, clean_image_id):
 
     run_response = client.post(
         "/experiments/run",
-        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+        json={"image_id": clean_image_id, "algorithm": "median_denoise"},
         headers=headers,
     )
     experiment_id = run_response.json()["experiment"]["id"]
@@ -221,7 +221,7 @@ def test_run_experiment_stamps_authenticated_user(client, clean_image_id):
 
 def test_get_experiment_result_file_returns_png_bytes(client, clean_image_id):
     run_response = client.post(
-        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"}
+        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "median_denoise"}
     )
     experiment_id = run_response.json()["experiment"]["id"]
 
