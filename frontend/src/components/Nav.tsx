@@ -18,6 +18,8 @@ export function Nav() {
         </a>
         <div className="nav-links">
           <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#datasets">Datasets</a>
           <a href="#playground">Playground</a>
         </div>
         <a className="btn-primary nav-cta" href="#playground">

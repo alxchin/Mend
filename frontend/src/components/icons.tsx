@@ -21,6 +21,82 @@ export function LogoMark(props: IconProps) {
   )
 }
 
+export function UploadIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 16V4M7 9l5-5 5 5" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </svg>
+  )
+}
+
+export function TuneIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 6h10M18 6h2M4 18h2M10 18h10" />
+      <circle cx="16" cy="6" r="2.2" />
+      <circle cx="8" cy="18" r="2.2" />
+    </svg>
+  )
+}
+
+export function InspectIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m20 20-4.8-4.8" />
+    </svg>
+  )
+}
+
+export function GaugeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 15a8 8 0 1 1 16 0" />
+      <path d="M12 15 16 9" />
+      <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function TargetIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function ClockIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  )
+}
+
+export function HistogramIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 18c2.2-.8 3-9 6-9s3.8 8.2 6 8.2 3-3.4 4-3.4" />
+      <path d="M3 19h18" />
+    </svg>
+  )
+}
+
+export function DeltaIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="6" cy="12" r="2" />
+      <circle cx="18" cy="12" r="2" />
+      <path d="M8.5 12h7" strokeDasharray="2.5 2.5" />
+    </svg>
+  )
+}
+
 export function DenoiseIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

@@ -1,31 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { imageFileUrl, listSampleImages, uploadImage } from '../api/images'
+import { useRef, useState } from 'react'
+import { imageFileUrl, uploadImage } from '../api/images'
 import type { ImageOut } from '../types'
 
 interface Props {
   onImageReady: (image: ImageOut) => void
-  autoLoadSample?: boolean
+  samples: ImageOut[]
 }
 
-export function ImageUploader({ onImageReady, autoLoadSample = false }: Props) {
-  const [samples, setSamples] = useState<ImageOut[]>([])
+export function ImageUploader({ onImageReady, samples }: Props) {
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const onImageReadyRef = useRef(onImageReady)
-  onImageReadyRef.current = onImageReady
-
-  useEffect(() => {
-    listSampleImages()
-      .then((list) => {
-        setSamples(list)
-        // Let a first-time visitor see the tool working immediately,
-        // without requiring an upload first.
-        if (autoLoadSample && list.length > 0) onImageReadyRef.current(list[0])
-      })
-      .catch(() => setSamples([]))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   async function handleFile(file: File) {
     setUploading(true)

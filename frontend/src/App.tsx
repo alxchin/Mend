@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getHealth } from './api/health'
 import { listAlgorithms } from './api/algorithms'
 import { experimentResultUrl, runExperiment } from './api/experiments'
-import { getImage, imageFileUrl } from './api/images'
+import { getImage, imageFileUrl, listSampleImages } from './api/images'
 import { ImageUploader } from './components/ImageUploader'
 import { AlgorithmForm } from './components/AlgorithmForm'
 import { BeforeAfterSlider } from './components/BeforeAfterSlider'
@@ -12,6 +12,11 @@ import { ExperimentList } from './components/ExperimentList'
 import { AlgorithmShowcase } from './components/AlgorithmShowcase'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
+import { HowItWorks } from './components/HowItWorks'
+import { SampleDatasets } from './components/SampleDatasets'
+import { MetricsShowcase } from './components/MetricsShowcase'
+import { FinalCta } from './components/FinalCta'
+import { Footer } from './components/Footer'
 import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut } from './types'
 import './App.css'
 
@@ -29,6 +34,7 @@ function App() {
 
   const [image, setImage] = useState<ImageOut | null>(null)
   const [referenceImageId, setReferenceImageId] = useState<number | null>(null)
+  const [samples, setSamples] = useState<ImageOut[]>([])
 
   const [selectedAlgorithm, setSelectedAlgorithm] = useState<string>('')
   const [params, setParams] = useState<Record<string, number>>({})
@@ -54,6 +60,18 @@ function App() {
         }
       })
       .catch((err) => setAlgorithmsError(err instanceof Error ? err.message : 'Failed to load algorithms'))
+  }, [])
+
+  useEffect(() => {
+    listSampleImages()
+      .then((list) => {
+        setSamples(list)
+        // Let a first-time visitor see the tool working immediately,
+        // without requiring an upload first.
+        if (list.length > 0) handleImageReady(list[0])
+      })
+      .catch(() => setSamples([]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function handleImageReady(nextImage: ImageOut) {
@@ -112,6 +130,11 @@ function App() {
     scrollToStep(image ? 'algorithm-step' : 'image-step')
   }
 
+  function handleSamplePick(sample: ImageOut) {
+    handleImageReady(sample)
+    scrollToStep('image-step')
+  }
+
   async function handleReloadExperiment(experiment: Experiment) {
     setRunError(null)
     try {
@@ -139,13 +162,19 @@ function App() {
 
       <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 
+      <HowItWorks />
+
+      <SampleDatasets samples={samples} onPick={handleSamplePick} />
+
+      <MetricsShowcase />
+
       <section className="playground-intro" id="playground">
         <p className="playground-kicker">Try it live</p>
         <h2 className="playground-heading">A real pipeline, not a mockup. Start with the sample below, or upload your own.</h2>
       </section>
 
       <main className="workspace">
-        <ImageUploader onImageReady={handleImageReady} autoLoadSample />
+        <ImageUploader onImageReady={handleImageReady} samples={samples} />
 
         {algorithmsError && <p className="error">{algorithmsError}</p>}
 
@@ -204,6 +233,9 @@ function App() {
 
         <ExperimentList refreshSignal={historyRefreshSignal} onReload={handleReloadExperiment} />
       </main>
+
+      <FinalCta />
+      <Footer />
     </>
   )
 }
