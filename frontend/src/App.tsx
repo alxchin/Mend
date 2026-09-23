@@ -50,9 +50,13 @@ function App() {
   const [lastRun, setLastRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
   const autoRunTriggered = useRef(false)
-  // The hero keeps showing its static preview until the whole two-step demo
-  // has finished, so visitors never see the intermediate blur-only result.
-  const [heroDemoSettled, setHeroDemoSettled] = useState(false)
+  // What the landing-page showcase (hero, How it works, Metrics) displays.
+  // Deliberately separate from lastRun, which belongs to the playground and is
+  // reset whenever the visitor picks a different image -- sharing one state
+  // made the landing page go blank the moment someone clicked a sample. Only
+  // set once a run has fully completed, so the hero keeps its static preview
+  // until the whole two-step demo is done (never a blur-only frame).
+  const [showcaseRun, setShowcaseRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
 
   const [user, setUser] = useState<UserOut | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
@@ -249,7 +253,10 @@ function App() {
         : defaultParams(spec)
     setSelectedAlgorithm(name)
     setParams(nextParams)
-    void handleRun(name, nextParams)
+    const inputImageId = image?.id
+    void handleRun(name, nextParams).then((response) => {
+      if (response && inputImageId != null) setShowcaseRun({ inputImageId, response })
+    })
   }
 
   // Give the hero's live preview a dramatic, real result to show without the
@@ -262,7 +269,7 @@ function App() {
     if (autoRunTriggered.current) return
     if (!image || algorithms.length === 0) return
     autoRunTriggered.current = true
-    void runHeroDemo(image.id).finally(() => setHeroDemoSettled(true))
+    void runHeroDemo(image.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [image, algorithms])
 
@@ -278,12 +285,13 @@ function App() {
     const wienerParams = { ...defaultParams(wienerSpec), sigma: 3.5, psf_size: 21, k: 0.02 }
     setSelectedAlgorithm('wiener_deconvolve')
     setParams(wienerParams)
-    await handleRun(
+    const restored = await handleRun(
       'wiener_deconvolve',
       wienerParams,
       blurResponse.generated_image_id,
       blurResponse.generated_reference_image_id,
     )
+    if (restored) setShowcaseRun({ inputImageId: blurResponse.generated_image_id, response: restored })
   }
 
   async function handleReloadExperiment(experiment: Experiment) {
@@ -335,20 +343,18 @@ function App() {
         status={status}
         algorithms={algorithms}
         selectedAlgorithm={selectedAlgorithm}
-        image={image}
-        lastRun={lastRun}
+        lastRun={showcaseRun}
         running={running}
-        demoSettled={heroDemoSettled}
         onFilterPick={handleHeroFilterPick}
       />
 
       <AppFeatures />
 
-      <HowItWorks samples={samples} algorithms={algorithms} lastRun={lastRun} />
+      <HowItWorks samples={samples} algorithms={algorithms} lastRun={showcaseRun} />
 
       <SampleDatasets samples={samples} onPick={handleSamplePick} />
 
-      <MetricsShowcase lastRun={lastRun} />
+      <MetricsShowcase lastRun={showcaseRun} />
 
       <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 

@@ -3,9 +3,10 @@ import { imageFileUrl } from '../api/images'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { Histogram } from './Histogram'
 import { SpectrumBars } from './SpectrumBars'
+import { STATIC_AFTER_URL, STATIC_BEFORE_URL } from '../lib/heroAssets'
 import { ALGORITHM_ICONS } from './algorithmIcons'
 import { WienerIcon } from './icons'
-import type { AlgorithmSpec, ExperimentRunResponse, ImageOut } from '../types'
+import type { AlgorithmSpec, ExperimentRunResponse } from '../types'
 
 type BackendStatus = 'checking' | 'ok' | 'unreachable'
 
@@ -24,25 +25,17 @@ const HERO_FILTERS = [
   { name: 'wiener_deconvolve', label: 'Wiener' },
 ]
 
-// A real result from the same blur -> Wiener pipeline the live demo runs
-// (chelsea.png, sigma 3.5, psf 21, noise 6, k 0.02), pre-rendered so the hero
-// is populated instantly while a sleeping free-tier backend wakes up.
-const STATIC_BEFORE_URL = '/hero-before.jpg'
-const STATIC_AFTER_URL = '/hero-after.jpg'
-
 interface Props {
   status: BackendStatus
   algorithms: AlgorithmSpec[]
   selectedAlgorithm: string
-  image: ImageOut | null
   lastRun: LastRun | null
   running: boolean
-  demoSettled: boolean
   onFilterPick: (name: string) => void
 }
 
-export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, running, demoSettled, onFilterPick }: Props) {
-  const demoReady = demoSettled && image != null && lastRun != null
+export function Hero({ status, algorithms, selectedAlgorithm, lastRun, running, onFilterPick }: Props) {
+  const demoReady = lastRun != null
   const beforeUrl = demoReady ? imageFileUrl(lastRun.inputImageId) : STATIC_BEFORE_URL
   const afterUrl = demoReady ? experimentResultUrl(lastRun.response.experiment.id) : STATIC_AFTER_URL
   const chartKey = demoReady ? lastRun.response.experiment.id : 'static'

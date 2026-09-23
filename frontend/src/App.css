@@ -982,12 +982,6 @@ a.btn-primary.nav-cta {
   aspect-ratio: 16 / 11;
 }
 
-.how-step-result-placeholder {
-  aspect-ratio: 16 / 11;
-  border-radius: 12px;
-  border: 1px dashed var(--border);
-}
-
 .how-step-number {
   position: absolute;
   top: -12px;

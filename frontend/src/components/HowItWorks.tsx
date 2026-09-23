@@ -1,3 +1,4 @@
+import { STATIC_AFTER_URL, STATIC_BEFORE_URL } from '../lib/heroAssets'
 import type { CSSProperties } from 'react'
 import { experimentResultUrl } from '../api/experiments'
 import { imageFileUrl } from '../api/images'
@@ -67,15 +68,11 @@ export function HowItWorks({ samples, algorithms, lastRun }: Props) {
           <h3>Inspect the result</h3>
           <p>Compare before/after and review real metrics.</p>
           <div className="how-step-visual how-step-result">
-            {lastRun ? (
-              <BeforeAfterSlider
-                compact
-                beforeUrl={imageFileUrl(lastRun.inputImageId)}
-                afterUrl={experimentResultUrl(lastRun.response.experiment.id)}
-              />
-            ) : (
-              <div className="how-step-result-placeholder" />
-            )}
+            <BeforeAfterSlider
+              compact
+              beforeUrl={lastRun ? imageFileUrl(lastRun.inputImageId) : STATIC_BEFORE_URL}
+              afterUrl={lastRun ? experimentResultUrl(lastRun.response.experiment.id) : STATIC_AFTER_URL}
+            />
           </div>
         </div>
       </div>
