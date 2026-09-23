@@ -63,9 +63,12 @@ function App() {
   }
 
   useEffect(() => {
+    // Any successful API response proves the server is up, so the other
+    // startup calls below also mark it ok -- a browser extension that blocks
+    // just this one URL shouldn't leave the badge stuck.
     withRetry(getHealth)
       .then(() => setStatus('ok'))
-      .catch(() => setStatus('unreachable'))
+      .catch(() => setStatus((s) => (s === 'ok' ? s : 'unreachable')))
   }, [])
 
   useEffect(() => {
@@ -138,6 +141,7 @@ function App() {
   useEffect(() => {
     withRetry(listAlgorithms)
       .then((list) => {
+        setStatus('ok')
         setAlgorithms(list)
         if (list.length > 0) {
           setSelectedAlgorithm(list[0].name)
@@ -150,6 +154,7 @@ function App() {
   useEffect(() => {
     withRetry(listSampleImages)
       .then((list) => {
+        setStatus('ok')
         setSamples(list)
         // Let a first-time visitor see the tool working immediately,
         // without requiring an upload first. Prefer chelsea.png for the
