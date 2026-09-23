@@ -8,6 +8,7 @@ class UserOut(BaseModel):
 
     id: int
     email: str
+    email_verified: bool
 
 
 class SignupRequest(BaseModel):
@@ -23,6 +24,19 @@ class LoginRequest(BaseModel):
 class AuthResponse(BaseModel):
     token: str
     user: UserOut
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+
+class RequestPasswordResetRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
 
 
 class ImageOut(BaseModel):

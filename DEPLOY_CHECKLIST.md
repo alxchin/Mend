@@ -25,6 +25,13 @@ log — this file is what actually gets checked right before deploying.
   loss. The 2026-09-23 accounts feature already hit this in dev (needed a
   hand-written `ALTER TABLE` against the live Postgres) — see `progress.md`.
   Set up Alembic before the next schema change, not after another one-off.
+- [ ] **`RESEND_API_KEY` must be a real secret on the host, not a committed
+  file** — same rule as `DATABASE_URL` above. Without it, `backend/app/email.py`
+  silently only logs instead of sending verification/reset emails (fine for
+  dev, not for a real deploy). Also swap `EMAIL_FROM` from Resend's shared
+  `onboarding@resend.dev` test sender to a verified sender on a real domain
+  before go-live — the test sender is for development, not production
+  delivery to arbitrary recipients.
 
 ## Frontend
 

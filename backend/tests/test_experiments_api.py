@@ -141,18 +141,25 @@ def test_list_experiments_paginated(client, clean_image_id):
     signup = client.post("/auth/signup", json={"email": "lister@example.com", "password": "hunter22"})
     headers = {"Authorization": f"Bearer {signup.json()['token']}"}
 
+    run_ids = []
     for _ in range(3):
-        client.post(
+        run = client.post(
             "/experiments/run",
             json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
             headers=headers,
         )
+        run_ids.append(run.json()["experiment"]["id"])
 
     first_page = client.get("/experiments", params={"limit": 2, "offset": 0}, headers=headers)
     second_page = client.get("/experiments", params={"limit": 2, "offset": 2}, headers=headers)
 
     assert len(first_page.json()) == 2
     assert len(second_page.json()) == 1
+
+    # Newest-first: page 1 holds the two most recently created experiments
+    # (in descending order), page 2 ("load older") holds the oldest one.
+    assert [e["id"] for e in first_page.json()] == [run_ids[2], run_ids[1]]
+    assert [e["id"] for e in second_page.json()] == [run_ids[0]]
 
 
 def test_list_experiments_requires_auth(client):

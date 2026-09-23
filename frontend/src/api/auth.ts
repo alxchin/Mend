@@ -16,3 +16,19 @@ export function logout(): Promise<{ status: string }> {
 export function getMe(): Promise<UserOut> {
   return apiGet<UserOut>('/auth/me')
 }
+
+export function verifyEmail(token: string): Promise<UserOut> {
+  return apiPost<UserOut>('/auth/verify-email', { token })
+}
+
+export function resendVerification(): Promise<{ status: string }> {
+  return apiPost<{ status: string }>('/auth/resend-verification', {})
+}
+
+export function requestPasswordReset(email: string): Promise<{ status: string }> {
+  return apiPost<{ status: string }>('/auth/request-password-reset', { email })
+}
+
+export function resetPassword(token: string, newPassword: string): Promise<{ status: string }> {
+  return apiPost<{ status: string }>('/auth/reset-password', { token, new_password: newPassword })
+}

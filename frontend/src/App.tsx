@@ -21,6 +21,7 @@ import { MetricsShowcase } from './components/MetricsShowcase'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
 import { AuthModal } from './components/AuthModal'
+import { CloseIcon } from './components/icons'
 import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut, UserOut } from './types'
 import './App.css'
 
@@ -51,6 +52,14 @@ function App() {
 
   const [user, setUser] = useState<UserOut | null>(null)
   const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | 'reset'>('login')
+  const [resetToken, setResetToken] = useState<string | null>(null)
+  const [banner, setBanner] = useState<{ kind: 'success' | 'error'; message: string } | null>(null)
+
+  function openAuthModal(mode: 'login' | 'signup' = 'login') {
+    setAuthModalMode(mode)
+    setAuthModalOpen(true)
+  }
 
   useEffect(() => {
     getHealth()
@@ -69,6 +78,35 @@ function App() {
         setAuthToken(null)
         setUser(null)
       })
+  }, [])
+
+  // Land on a link from a verification/reset email (?verify_token=... or
+  // ?reset_token=...) -- these work whether or not this browser happens to
+  // be logged in, since the token itself identifies the account.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const verifyToken = params.get('verify_token')
+    const resetTokenParam = params.get('reset_token')
+
+    if (verifyToken) {
+      authApi
+        .verifyEmail(verifyToken)
+        .then((verifiedUser) => {
+          setBanner({ kind: 'success', message: 'Your email has been verified.' })
+          // Only update local state if this browser is signed in as the
+          // account the link just verified -- otherwise leave it alone.
+          setUser((prev) => (prev && prev.id === verifiedUser.id ? verifiedUser : prev))
+        })
+        .catch(() => setBanner({ kind: 'error', message: 'That verification link is invalid or expired.' }))
+      params.delete('verify_token')
+      window.history.replaceState({}, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`)
+    } else if (resetTokenParam) {
+      setResetToken(resetTokenParam)
+      setAuthModalMode('reset')
+      setAuthModalOpen(true)
+      params.delete('reset_token')
+      window.history.replaceState({}, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`)
+    }
   }, [])
 
   async function handleSignup(email: string, password: string): Promise<UserOut> {
@@ -261,12 +299,22 @@ function App() {
 
   return (
     <>
-      <Nav user={user} onOpenAuth={() => setAuthModalOpen(true)} onLogout={handleLogout} />
+      <Nav user={user} onOpenAuth={() => openAuthModal('login')} onLogout={handleLogout} />
+      {banner && (
+        <div className={`site-banner site-banner-${banner.kind}`}>
+          <span>{banner.message}</span>
+          <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss">
+            <CloseIcon width={14} height={14} />
+          </button>
+        </div>
+      )}
       {authModalOpen && (
         <AuthModal
           onClose={() => setAuthModalOpen(false)}
           onSignup={handleSignup}
           onLogin={handleLogin}
+          initialMode={authModalMode}
+          resetToken={resetToken ?? undefined}
         />
       )}
       <Hero
@@ -356,7 +404,7 @@ function App() {
           user={user}
           refreshSignal={historyRefreshSignal}
           onReload={handleReloadExperiment}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenAuth={() => openAuthModal('login')}
         />
       </main>
 

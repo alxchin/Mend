@@ -142,10 +142,13 @@ def list_experiments(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> list[Experiment]:
+    # Newest-first: offset=0 must return the most RECENT page so "load
+    # older" (increasing offset) walks backwards through history, rather
+    # than always returning the oldest N regardless of how many exist.
     return (
         db.query(Experiment)
         .filter(Experiment.user_id == current_user.id)
-        .order_by(Experiment.id)
+        .order_by(Experiment.id.desc())
         .offset(offset)
         .limit(limit)
         .all()

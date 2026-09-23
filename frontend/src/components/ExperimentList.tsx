@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { listExperiments } from '../api/experiments'
 import type { Experiment, UserOut } from '../types'
 
+const PAGE_SIZE = 20
+
 interface Props {
   user: UserOut | null
   refreshSignal: number
@@ -12,7 +14,9 @@ interface Props {
 export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Props) {
   const [experiments, setExperiments] = useState<Experiment[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [hasMore, setHasMore] = useState(false)
   const [manualTick, setManualTick] = useState(0)
 
   useEffect(() => {
@@ -20,9 +24,13 @@ export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Pr
     let cancelled = false
     setLoading(true)
     setError(null)
-    listExperiments(50, 0)
+    // Backend returns newest-first, so page 1 (offset 0) is always the most
+    // recent batch -- "Load older" below just walks further back in time.
+    listExperiments(PAGE_SIZE, 0)
       .then((list) => {
-        if (!cancelled) setExperiments([...list].reverse())
+        if (cancelled) return
+        setExperiments(list)
+        setHasMore(list.length === PAGE_SIZE)
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load experiments')
@@ -34,6 +42,20 @@ export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Pr
       cancelled = true
     }
   }, [user, refreshSignal, manualTick])
+
+  async function handleLoadOlder() {
+    setLoadingMore(true)
+    setError(null)
+    try {
+      const older = await listExperiments(PAGE_SIZE, experiments.length)
+      setExperiments((prev) => [...prev, ...older])
+      setHasMore(older.length === PAGE_SIZE)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load older experiments')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   if (!user) {
     return (
@@ -83,6 +105,13 @@ export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Pr
             )
           })}
         </ul>
+      )}
+
+      {hasMore && (
+        <button type="button" className="experiment-load-more" onClick={handleLoadOlder} disabled={loadingMore}>
+          {loadingMore && <span className="spinner" aria-hidden="true" />}
+          {loadingMore ? 'Loading…' : 'Load older experiments'}
+        </button>
       )}
     </div>
   )

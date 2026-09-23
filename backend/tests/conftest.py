@@ -6,6 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import app.email as email_module
 from app.config import settings
 from app.database import Base, get_db
 from app.main import app
@@ -27,6 +28,16 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(settings, "storage_dir", str(tmp_path))
 
+    # Never let a test hit the real Resend API, even if a real
+    # RESEND_API_KEY is configured in .env for local dev -- capture
+    # outgoing emails instead so tests can assert on recipient/subject/body.
+    sent_emails: list[dict[str, str]] = []
+
+    def fake_send_email(to: str, subject: str, html: str) -> None:
+        sent_emails.append({"to": to, "subject": subject, "html": html})
+
+    monkeypatch.setattr(email_module, "send_email", fake_send_email)
+
     def override_get_db():
         db = TestingSessionLocal()
         try:
@@ -37,6 +48,7 @@ def client(tmp_path, monkeypatch):
     app.dependency_overrides[get_db] = override_get_db
     test_client = TestClient(app)
     test_client.SessionLocal = TestingSessionLocal
+    test_client.sent_emails = sent_emails
     yield test_client
     app.dependency_overrides.clear()
 

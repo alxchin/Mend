@@ -1,6 +1,7 @@
 export interface UserOut {
   id: number
   email: string
+  email_verified: boolean
 }
 
 export interface AuthResponse {

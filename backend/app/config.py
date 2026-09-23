@@ -7,5 +7,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://mend:mend@localhost:5432/mend"
     storage_dir: str = "storage"
 
+    resend_api_key: str = ""
+    email_from: str = "Mend <onboarding@resend.dev>"
+    frontend_url: str = "http://localhost:5173"
+
 
 settings = Settings()

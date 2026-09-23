@@ -48,10 +48,16 @@ Browser never talks to the database directly — always Browser → Backend → 
 
 ```
 users
-  id, email (unique), password_hash, created_at
+  id, email (unique), password_hash, email_verified, created_at
 
 auth_tokens
   id, token_hash (unique), user_id (FK -> users.id), created_at, expires_at
+
+email_verification_tokens
+  id, token_hash (unique), user_id (FK -> users.id), created_at, expires_at
+
+password_reset_tokens
+  id, token_hash (unique), user_id (FK -> users.id), created_at, expires_at, used_at
 
 images
   id, filename, storage_path, uploaded_at, width, height, channels,
@@ -102,10 +108,14 @@ POST   /experiments/run           # { image_id, algorithm, params,
 GET    /experiments/:id           # fetch a saved experiment
 GET    /experiments               # list the CALLER's saved experiments (paginated, requires auth)
 
-POST   /auth/signup               # { email, password } -> { token, user }
+POST   /auth/signup               # { email, password } -> { token, user }; sends a verification email
 POST   /auth/login                # { email, password } -> { token, user }
 POST   /auth/logout               # invalidates the caller's token
 GET    /auth/me                   # the authenticated caller's user record
+POST   /auth/verify-email          # { token } -> marks the account verified
+POST   /auth/resend-verification   # requires auth; re-sends the verification email
+POST   /auth/request-password-reset # { email } -> always the same response either way
+POST   /auth/reset-password        # { token, new_password } -> invalidates existing sessions
 ```
 
 ## 6. MVP Scope (build in 1–2 weeks)
@@ -193,8 +203,10 @@ GET    /auth/me                   # the authenticated caller's user record
 3. Move local disk files to S3-compatible storage
 4. ~~Authentication (per-user experiments)~~ — done 2026-09-23, see `progress.md`.
    Bearer-token accounts scope "Past experiments" per user; the core demo
-   stays fully anonymous. Follow-up: real `alembic` migrations (see
-   `DEPLOY_CHECKLIST.md`), email verification/password reset (deferred).
+   stays fully anonymous. Email verification and password reset (via Resend)
+   also done, same date. Follow-up: real `alembic` migrations (see
+   `DEPLOY_CHECKLIST.md`) — now two schema changes deep into manual
+   `ALTER TABLE`s instead of one.
 5. Redis + RQ/Celery for async processing once pipelines make single requests slow
 6. Additional algorithms: Richardson-Lucy deconvolution (iterative vs. Wiener's
    closed-form), bilateral filtering, non-local means denoising

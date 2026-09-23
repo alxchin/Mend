@@ -72,3 +72,147 @@ def test_logout_invalidates_token(client):
 def test_invalid_token_is_rejected(client):
     response = client.get("/auth/me", headers={"Authorization": "Bearer not-a-real-token"})
     assert response.status_code == 401
+
+
+def _extract_token(html: str, param: str) -> str:
+    marker = f"{param}="
+    start = html.index(marker) + len(marker)
+    end = html.index('"', start)
+    return html[start:end]
+
+
+def test_signup_sends_verification_email_and_starts_unverified(client):
+    response = _signup(client)
+    assert response.json()["user"]["email_verified"] is False
+
+    assert len(client.sent_emails) == 1
+    sent = client.sent_emails[0]
+    assert sent["to"] == "user@example.com"
+    assert "verify" in sent["subject"].lower()
+
+
+def test_verify_email_success(client):
+    _signup(client)
+    raw_token = _extract_token(client.sent_emails[0]["html"], "verify_token")
+
+    response = client.post("/auth/verify-email", json={"token": raw_token})
+    assert response.status_code == 200, response.text
+    assert response.json()["email_verified"] is True
+
+
+def test_verify_email_rejects_invalid_token(client):
+    response = client.post("/auth/verify-email", json={"token": "not-a-real-token"})
+    assert response.status_code == 400
+
+
+def test_verify_email_token_is_single_use(client):
+    _signup(client)
+    raw_token = _extract_token(client.sent_emails[0]["html"], "verify_token")
+
+    first = client.post("/auth/verify-email", json={"token": raw_token})
+    second = client.post("/auth/verify-email", json={"token": raw_token})
+    assert first.status_code == 200
+    assert second.status_code == 400
+
+
+def test_resend_verification_requires_auth(client):
+    response = client.post("/auth/resend-verification")
+    assert response.status_code == 401
+
+
+def test_resend_verification_sends_a_new_email(client):
+    token = _signup(client).json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.post("/auth/resend-verification", headers=headers)
+    assert response.status_code == 200
+    assert len(client.sent_emails) == 2  # signup email + resend
+
+
+def test_resend_verification_rejects_already_verified(client):
+    _signup(client)
+    token = _extract_token(client.sent_emails[0]["html"], "verify_token")
+    client.post("/auth/verify-email", json={"token": token})
+
+    login = client.post("/auth/login", json={"email": "user@example.com", "password": "hunter22"})
+    headers = {"Authorization": f"Bearer {login.json()['token']}"}
+
+    response = client.post("/auth/resend-verification", headers=headers)
+    assert response.status_code == 400
+
+
+def test_request_password_reset_sends_email_for_known_address(client):
+    _signup(client)
+    client.sent_emails.clear()
+
+    response = client.post("/auth/request-password-reset", json={"email": "user@example.com"})
+    assert response.status_code == 200
+    assert len(client.sent_emails) == 1
+    assert "reset" in client.sent_emails[0]["subject"].lower()
+
+
+def test_request_password_reset_same_response_for_unknown_address(client):
+    _signup(client)
+    known = client.post("/auth/request-password-reset", json={"email": "user@example.com"})
+    unknown = client.post("/auth/request-password-reset", json={"email": "nobody@example.com"})
+
+    assert known.status_code == unknown.status_code == 200
+    assert known.json() == unknown.json()
+    # ...but only the known address actually got an email.
+    assert len(client.sent_emails) == 2  # signup + the one reset email
+
+
+def test_reset_password_success_and_invalidates_existing_sessions(client):
+    login_token = _signup(client).json()["token"]
+    client.post("/auth/request-password-reset", json={"email": "user@example.com"})
+    reset_token = _extract_token(client.sent_emails[-1]["html"], "reset_token")
+
+    response = client.post(
+        "/auth/reset-password", json={"token": reset_token, "new_password": "newpassword1"}
+    )
+    assert response.status_code == 200
+
+    # Old session is dead...
+    old_session = client.get("/auth/me", headers={"Authorization": f"Bearer {login_token}"})
+    assert old_session.status_code == 401
+
+    # ...old password no longer works...
+    old_login = client.post("/auth/login", json={"email": "user@example.com", "password": "hunter22"})
+    assert old_login.status_code == 401
+
+    # ...but the new one does.
+    new_login = client.post(
+        "/auth/login", json={"email": "user@example.com", "password": "newpassword1"}
+    )
+    assert new_login.status_code == 200
+
+
+def test_reset_password_token_is_single_use(client):
+    _signup(client)
+    client.post("/auth/request-password-reset", json={"email": "user@example.com"})
+    reset_token = _extract_token(client.sent_emails[-1]["html"], "reset_token")
+
+    first = client.post(
+        "/auth/reset-password", json={"token": reset_token, "new_password": "newpassword1"}
+    )
+    second = client.post(
+        "/auth/reset-password", json={"token": reset_token, "new_password": "anotherpass2"}
+    )
+    assert first.status_code == 200
+    assert second.status_code == 400
+
+
+def test_reset_password_rejects_invalid_token(client):
+    response = client.post(
+        "/auth/reset-password", json={"token": "not-a-real-token", "new_password": "newpassword1"}
+    )
+    assert response.status_code == 400
+
+
+def test_reset_password_rejects_short_password(client):
+    _signup(client)
+    client.post("/auth/request-password-reset", json={"email": "user@example.com"})
+    reset_token = _extract_token(client.sent_emails[-1]["html"], "reset_token")
+
+    response = client.post("/auth/reset-password", json={"token": reset_token, "new_password": "short"})
+    assert response.status_code == 400

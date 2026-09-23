@@ -156,6 +156,50 @@ a.btn-primary.nav-cta {
   font-size: 13.5px;
 }
 
+.nav-verify-hint {
+  padding: 6px 13px;
+  font-size: 12.5px;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fbbf24;
+
+  &:hover:not(:disabled) {
+    border-color: #fbbf24;
+  }
+}
+
+/* ---------- site banner ---------- */
+
+.site-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 20px;
+  font-size: 14px;
+  text-align: center;
+  animation: fadeInUp 0.3s ease both;
+
+  button {
+    padding: 4px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+  }
+}
+
+.site-banner-success {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--text-h);
+  border-bottom: 1px solid var(--accent-border);
+}
+
+.site-banner-error {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--text-h);
+  border-bottom: 1px solid rgba(220, 38, 38, 0.35);
+}
+
 /* ---------- auth modal ---------- */
 
 .auth-modal-overlay {
@@ -259,6 +303,45 @@ a.btn-primary.nav-cta {
   color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
+}
+
+.auth-modal h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.auth-link {
+  align-self: flex-start;
+  padding: 0;
+  margin: -8px 0 0;
+  border: none;
+  background: none;
+  width: auto;
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: underline;
+
+  &:hover:not(:disabled) {
+    color: var(--accent);
+  }
+}
+
+.auth-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 8px 0 4px;
+
+  h3 {
+    margin: 0;
+  }
+
+  button {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* ---------- hero ---------- */
@@ -1602,6 +1685,21 @@ a.btn-primary.nav-cta {
   font-size: 13px;
 }
 
+.experiment-load-more {
+  align-self: center;
+  margin-top: 4px;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  background: transparent;
+  border-style: dashed;
+  color: var(--text);
+
+  &:hover:not(:disabled) {
+    background: var(--accent-bg);
+    color: var(--text-h);
+  }
+}
+
 .hint {
   font-size: 14px;
   color: var(--text);
@@ -1848,6 +1946,14 @@ input[type='range'] {
   border: 1px solid var(--border);
   line-height: 0;
   box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.35);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  transition: border-color 0.2s;
+}
+
+.slider-frame-dragging {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
 .slider-img {
@@ -1886,25 +1992,59 @@ input[type='range'] {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--accent);
+  background: linear-gradient(var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px -1px var(--glow);
   transform: translateX(-1px);
   pointer-events: none;
 }
 
+.slider-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient);
+  color: #fff;
+  border: 2px solid color-mix(in srgb, var(--surface) 70%, transparent);
+  box-shadow: 0 3px 12px -2px var(--glow);
+  transition: transform 0.15s;
+}
+
+.slider-frame:hover .slider-handle {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.slider-frame-dragging .slider-handle {
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
 .slider-tag {
   position: absolute;
-  top: 8px;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
+  top: 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff;
+  pointer-events: none;
 }
 .slider-tag-left {
-  left: 8px;
+  left: 10px;
 }
 .slider-tag-right {
-  right: 8px;
+  right: 10px;
 }
 
 .slider-range {

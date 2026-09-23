@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { LogoMark, UserIcon } from './icons'
+import { resendVerification } from '../api/auth'
 import type { UserOut } from '../types'
 
 interface Props {
@@ -14,6 +16,18 @@ function scrollToTop(e: MouseEvent) {
 }
 
 export function Nav({ user, onOpenAuth, onLogout }: Props) {
+  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent'>('idle')
+
+  async function handleResend() {
+    setResendState('sending')
+    try {
+      await resendVerification()
+      setResendState('sent')
+    } catch {
+      setResendState('idle')
+    }
+  }
+
   return (
     <div className="nav-wrap">
       <nav className="site-nav" aria-label="Primary">
@@ -39,6 +53,17 @@ export function Nav({ user, onOpenAuth, onLogout }: Props) {
                 <UserIcon width={15} height={15} />
                 {user.email}
               </span>
+              {!user.email_verified && (
+                <button
+                  type="button"
+                  className="nav-verify-hint"
+                  onClick={handleResend}
+                  disabled={resendState !== 'idle'}
+                  title="Your email address hasn't been verified yet"
+                >
+                  {resendState === 'sent' ? 'Verification sent' : resendState === 'sending' ? 'Sending…' : 'Verify email'}
+                </button>
+              )}
               <button type="button" className="nav-signout" onClick={onLogout}>
                 Sign out
               </button>
