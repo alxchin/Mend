@@ -15,6 +15,8 @@ from app.schemas import ImageOut
 
 router = APIRouter(prefix="/images", tags=["images"])
 
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MB
+
 
 @router.post("", response_model=ImageOut)
 def upload_image(
@@ -28,8 +30,11 @@ def upload_image(
     storage_dir.mkdir(parents=True, exist_ok=True)
     dest_path = storage_dir / stored_name
 
+    contents = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File too large (20 MB max)")
     with dest_path.open("wb") as out:
-        out.write(file.file.read())
+        out.write(contents)
 
     try:
         with PILImage.open(dest_path) as img:

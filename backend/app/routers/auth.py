@@ -14,7 +14,8 @@ from app.auth import (
     verify_password,
 )
 from app.database import get_db
-from app.email import send_password_reset_email, send_verification_email
+from app.email import send_account_already_exists_email, send_password_reset_email, send_verification_email
+from app.limiter import limiter
 from app.models import AuthToken, User
 from app.schemas import (
     AuthResponse,
@@ -37,7 +38,8 @@ def _is_valid_email(email: str) -> bool:
 
 
 @router.post("/signup", response_model=AuthResponse)
-def signup(payload: SignupRequest, db: Session = Depends(get_db)) -> AuthResponse:
+@limiter.limit("5/minute")
+def signup(request: Request, payload: SignupRequest, db: Session = Depends(get_db)) -> AuthResponse:
     if not _is_valid_email(payload.email):
         raise HTTPException(status_code=400, detail="Enter a valid email address")
     if len(payload.password) < 8:
@@ -45,7 +47,12 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)) -> AuthRespons
 
     existing = db.query(User).filter(User.email == payload.email).first()
     if existing is not None:
-        raise HTTPException(status_code=400, detail="An account with this email already exists")
+        # Don't reveal via the response that this email is already
+        # registered -- notify the real owner by email instead, and return
+        # a response shaped like a pending signup so this endpoint can't be
+        # scripted into an account-enumeration oracle.
+        send_account_already_exists_email(existing.email)
+        return AuthResponse()
 
     user = User(email=payload.email, password_hash=hash_password(payload.password))
     db.add(user)
@@ -61,7 +68,8 @@ def signup(payload: SignupRequest, db: Session = Depends(get_db)) -> AuthRespons
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
+@limiter.limit("5/minute")
+def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
     invalid = HTTPException(status_code=401, detail="Invalid email or password")
 
     user = db.query(User).filter(User.email == payload.email).first()
@@ -116,7 +124,10 @@ def resend_verification(
 
 
 @router.post("/request-password-reset")
-def request_password_reset(payload: RequestPasswordResetRequest, db: Session = Depends(get_db)) -> dict[str, str]:
+@limiter.limit("5/minute")
+def request_password_reset(
+    request: Request, payload: RequestPasswordResetRequest, db: Session = Depends(get_db)
+) -> dict[str, str]:
     # Always the same response whether or not the email exists -- don't let
     # this endpoint be used to enumerate which addresses have accounts.
     user = db.query(User).filter(User.email == payload.email).first()

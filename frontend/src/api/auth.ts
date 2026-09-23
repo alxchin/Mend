@@ -1,12 +1,12 @@
 import { apiGet, apiPost } from './client'
-import type { AuthResponse, UserOut } from '../types'
+import type { AuthResponse, LoginResponse, UserOut } from '../types'
 
 export function signup(email: string, password: string): Promise<AuthResponse> {
   return apiPost<AuthResponse>('/auth/signup', { email, password })
 }
 
-export function login(email: string, password: string): Promise<AuthResponse> {
-  return apiPost<AuthResponse>('/auth/login', { email, password })
+export function login(email: string, password: string): Promise<LoginResponse> {
+  return apiPost<LoginResponse>('/auth/login', { email, password })
 }
 
 export function logout(): Promise<{ status: string }> {

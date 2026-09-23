@@ -5,6 +5,13 @@ export interface UserOut {
 }
 
 export interface AuthResponse {
+  // Both null when signup is called with an already-registered email --
+  // the backend deliberately doesn't reveal that via a distinct response.
+  token: string | null
+  user: UserOut | null
+}
+
+export interface LoginResponse {
   token: string
   user: UserOut
 }

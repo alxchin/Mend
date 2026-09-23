@@ -22,8 +22,12 @@ class LoginRequest(BaseModel):
 
 
 class AuthResponse(BaseModel):
-    token: str
-    user: UserOut
+    # Both fields are omitted (null) when signup is called with an email
+    # that's already registered -- this keeps the response shape identical
+    # in outline to a real success so the endpoint can't be scripted into a
+    # simple "does this email exist" oracle via a distinct error message.
+    token: str | None = None
+    user: UserOut | None = None
 
 
 class VerifyEmailRequest(BaseModel):

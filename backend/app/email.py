@@ -42,3 +42,15 @@ def send_password_reset_email(to: str, raw_token: str) -> None:
         f'<p><a href="{link}">Reset your password</a></p>'
         f"<p>This link expires in 1 hour. If you didn't request this, you can ignore this email.</p>",
     )
+
+
+def send_account_already_exists_email(to: str) -> None:
+    send_email(
+        to,
+        "Someone tried to sign up with your email",
+        "<p>Someone just tried to create a Mend account using this email address, "
+        "but you already have one.</p>"
+        "<p>If this was you, just log in instead. If you forgot your password, "
+        "use the \"Forgot password\" link on the sign-in form.</p>"
+        "<p>If this wasn't you, you can safely ignore this email.</p>",
+    )

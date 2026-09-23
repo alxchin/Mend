@@ -21,6 +21,17 @@ def test_upload_rejects_non_image_file(client, tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_upload_rejects_file_over_size_cap(client, monkeypatch):
+    import app.routers.images as images_module
+
+    monkeypatch.setattr(images_module, "MAX_UPLOAD_BYTES", 10)
+    response = client.post(
+        "/images", files={"file": ("big.png", b"x" * 11, "image/png")}
+    )
+    assert response.status_code == 413
+    assert "too large" in response.json()["detail"].lower()
+
+
 def test_upload_anonymous_stamps_no_owner(client, clean_image_id):
     from app.models import Image
 

@@ -121,6 +121,7 @@ cd backend
 cp .env.example .env               # optional, defaults match compose.yaml
 python -m venv .venv && .venv/Scripts/activate   # or source .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
+alembic upgrade head               # creates/updates tables -- run after every pull
 python -m uvicorn app.main:app --reload
 
 # 3. Frontend
@@ -130,8 +131,12 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The backend creates its tables automatically
-on first startup (no migration step needed for a fresh database).
+Open `http://localhost:5173`. Schema changes go through Alembic migrations
+(`backend/alembic/`) — after pulling new model changes, run
+`alembic upgrade head` before starting the server. To make a schema change
+yourself: edit `app/models.py`, then run
+`alembic revision --autogenerate -m "description"` and review the generated
+migration before applying it.
 
 ## Testing
 

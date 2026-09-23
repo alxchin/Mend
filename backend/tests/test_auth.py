@@ -20,10 +20,26 @@ def test_signup_rejects_short_password(client):
     assert response.status_code == 400
 
 
-def test_signup_rejects_duplicate_email(client):
+def test_signup_duplicate_email_does_not_reveal_account_exists(client):
     _signup(client)
     response = _signup(client)
-    assert response.status_code == 400
+    # Same 200 status and response shape as a real signup, just with no
+    # token/user -- an attacker probing this endpoint can't distinguish
+    # "new account created" from "email already registered" from the
+    # response alone.
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["token"] is None
+    assert body["user"] is None
+
+
+def test_signup_duplicate_email_notifies_existing_owner(client):
+    _signup(client)
+    client.sent_emails.clear()
+    _signup(client)
+    assert len(client.sent_emails) == 1
+    assert client.sent_emails[0]["to"] == "user@example.com"
+    assert "tried to sign up" in client.sent_emails[0]["subject"]
 
 
 def test_login_success(client):

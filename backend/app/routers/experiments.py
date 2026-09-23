@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 
 import numpy as np
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from PIL import Image as PILImage
 from sqlalchemy.orm import Session
@@ -12,6 +12,7 @@ from app.algorithms import ALGORITHMS, build_params
 from app.auth import get_current_user, get_optional_user
 from app.config import settings
 from app.database import get_db
+from app.limiter import limiter
 from app.models import Experiment, ExperimentStep, Image, User
 from app.processing.metrics import compute_metrics
 from app.schemas import ExperimentOut, ExperimentRunRequest, ExperimentRunResponse
@@ -20,7 +21,9 @@ router = APIRouter(prefix="/experiments", tags=["experiments"])
 
 
 @router.post("/run", response_model=ExperimentRunResponse)
+@limiter.limit("20/minute")
 def run_experiment(
+    request: Request,
     payload: ExperimentRunRequest,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
@@ -145,6 +148,7 @@ def list_experiments(
     # Newest-first: offset=0 must return the most RECENT page so "load
     # older" (increasing offset) walks backwards through history, rather
     # than always returning the oldest N regardless of how many exist.
+    limit = min(limit, 100)
     return (
         db.query(Experiment)
         .filter(Experiment.user_id == current_user.id)

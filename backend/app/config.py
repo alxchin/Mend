@@ -11,5 +11,8 @@ class Settings(BaseSettings):
     email_from: str = "Mend <onboarding@resend.dev>"
     frontend_url: str = "http://localhost:5173"
 
+    # Comma-separated list of origins the frontend is served from.
+    allowed_origins: str = "http://localhost:5173"
+
 
 settings = Settings()

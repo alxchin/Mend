@@ -8,7 +8,7 @@ type Mode = 'login' | 'signup' | 'signup-sent' | 'forgot' | 'forgot-sent' | 'res
 
 interface Props {
   onClose: () => void
-  onSignup: (email: string, password: string) => Promise<UserOut>
+  onSignup: (email: string, password: string) => Promise<UserOut | null>
   onLogin: (email: string, password: string) => Promise<UserOut>
   initialMode?: Mode
   resetToken?: string

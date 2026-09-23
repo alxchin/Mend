@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 import app.email as email_module
 from app.config import settings
 from app.database import Base, get_db
+from app.limiter import limiter
 from app.main import app
 
 
@@ -25,6 +26,12 @@ def client(tmp_path, monkeypatch):
     )
     TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     Base.metadata.create_all(engine)
+
+    # The rate limiter's storage is a module-level singleton shared across
+    # the whole test session (all TestClient requests share one fake IP) --
+    # reset it per test so one test's requests never count against another's
+    # limit.
+    limiter.reset()
 
     monkeypatch.setattr(settings, "storage_dir", str(tmp_path))
 

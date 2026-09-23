@@ -109,7 +109,7 @@ function App() {
     }
   }, [])
 
-  async function handleSignup(email: string, password: string): Promise<UserOut> {
+  async function handleSignup(email: string, password: string): Promise<UserOut | null> {
     const { token, user: newUser } = await authApi.signup(email, password)
     setAuthToken(token)
     setUser(newUser)

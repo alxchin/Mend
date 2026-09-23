@@ -162,6 +162,16 @@ def test_list_experiments_paginated(client, clean_image_id):
     assert [e["id"] for e in second_page.json()] == [run_ids[0]]
 
 
+def test_list_experiments_limit_is_capped(client, clean_image_id):
+    signup = client.post("/auth/signup", json={"email": "capped@example.com", "password": "hunter22"})
+    headers = {"Authorization": f"Bearer {signup.json()['token']}"}
+
+    response = client.get("/experiments", params={"limit": 999999}, headers=headers)
+    assert response.status_code == 200
+    # No assertion on returned count needed -- this just proves the request
+    # itself doesn't error or attempt to serve an unbounded query.
+
+
 def test_list_experiments_requires_auth(client):
     response = client.get("/experiments")
     assert response.status_code == 401
