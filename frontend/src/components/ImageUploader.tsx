@@ -63,7 +63,11 @@ export function ImageUploader({ onImageReady, samples }: Props) {
                 className="sample-thumb"
                 onClick={() => onImageReady(sample)}
               >
-                <img src={imageFileUrl(sample.id)} alt={sample.filename} crossOrigin="anonymous" />
+                <img
+                  src={imageFileUrl(sample.id)}
+                  alt={`Sample image for image processing playground — ${sample.filename}`}
+                  crossOrigin="anonymous"
+                />
                 <span>{sample.filename}</span>
               </button>
             ))}

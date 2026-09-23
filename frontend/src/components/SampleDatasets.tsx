@@ -35,7 +35,11 @@ export function SampleDatasets({ samples, onPick }: Props) {
               style={{ animationDelay: `${0.06 * i}s` }}
               onClick={() => onPick(sample)}
             >
-              <img src={imageFileUrl(sample.id)} alt={`${category} sample: ${sample.filename}`} crossOrigin="anonymous" />
+              <img
+                src={imageFileUrl(sample.id)}
+                alt={`${category} sample image for image processing demo — ${sample.filename}`}
+                crossOrigin="anonymous"
+              />
               <span className="dataset-category">{category}</span>
             </button>
           )
