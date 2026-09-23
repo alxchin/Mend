@@ -28,9 +28,9 @@ export function Nav({ user, onOpenAuth, onLogout }: Props) {
         </a>
         <div className="nav-links">
           <a href="#features">Features</a>
-          <a href="#playground">Playground</a>
           <a href="#how-it-works">How it works</a>
           <a href="#datasets">Samples</a>
+          <a href="#playground">Playground</a>
         </div>
         <div className="nav-account">
           {user ? (

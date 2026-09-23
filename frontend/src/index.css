@@ -65,6 +65,10 @@
 
 html {
   scroll-behavior: smooth;
+  /* Offsets anchor-link jumps (and scrollIntoView calls) by the sticky
+     nav's height, so a section's own heading lands below the nav instead
+     of partially underneath it. */
+  scroll-padding-top: 88px;
 }
 
 body {
