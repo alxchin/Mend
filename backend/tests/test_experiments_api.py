@@ -138,14 +138,68 @@ def test_get_experiment_not_found(client):
 
 
 def test_list_experiments_paginated(client, clean_image_id):
-    for _ in range(3):
-        client.post("/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"})
+    signup = client.post("/auth/signup", json={"email": "lister@example.com", "password": "hunter22"})
+    headers = {"Authorization": f"Bearer {signup.json()['token']}"}
 
-    first_page = client.get("/experiments", params={"limit": 2, "offset": 0})
-    second_page = client.get("/experiments", params={"limit": 2, "offset": 2})
+    for _ in range(3):
+        client.post(
+            "/experiments/run",
+            json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+            headers=headers,
+        )
+
+    first_page = client.get("/experiments", params={"limit": 2, "offset": 0}, headers=headers)
+    second_page = client.get("/experiments", params={"limit": 2, "offset": 2}, headers=headers)
 
     assert len(first_page.json()) == 2
     assert len(second_page.json()) == 1
+
+
+def test_list_experiments_requires_auth(client):
+    response = client.get("/experiments")
+    assert response.status_code == 401
+
+
+def test_list_experiments_scoped_per_user(client, clean_image_id):
+    user_a = client.post("/auth/signup", json={"email": "a@example.com", "password": "hunter22"})
+    user_b = client.post("/auth/signup", json={"email": "b@example.com", "password": "hunter22"})
+    headers_a = {"Authorization": f"Bearer {user_a.json()['token']}"}
+    headers_b = {"Authorization": f"Bearer {user_b.json()['token']}"}
+
+    client.post(
+        "/experiments/run",
+        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+        headers=headers_a,
+    )
+
+    experiments_a = client.get("/experiments", headers=headers_a).json()
+    experiments_b = client.get("/experiments", headers=headers_b).json()
+
+    assert len(experiments_a) == 1
+    assert len(experiments_b) == 0
+
+
+def test_run_experiment_anonymous_still_works(client, clean_image_id):
+    response = client.post(
+        "/experiments/run", json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"}
+    )
+    assert response.status_code == 200, response.text
+
+
+def test_run_experiment_stamps_authenticated_user(client, clean_image_id):
+    signup = client.post("/auth/signup", json={"email": "runner@example.com", "password": "hunter22"})
+    token = signup.json()["token"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    run_response = client.post(
+        "/experiments/run",
+        json={"image_id": clean_image_id, "algorithm": "gaussian_denoise"},
+        headers=headers,
+    )
+    experiment_id = run_response.json()["experiment"]["id"]
+
+    listed = client.get("/experiments", headers=headers).json()
+    assert any(exp["id"] == experiment_id for exp in listed)
 
 
 def test_get_experiment_result_file_returns_png_bytes(client, clean_image_id):

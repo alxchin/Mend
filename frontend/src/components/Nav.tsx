@@ -1,12 +1,19 @@
 import type { MouseEvent } from 'react'
-import { LogoMark } from './icons'
+import { LogoMark, UserIcon } from './icons'
+import type { UserOut } from '../types'
+
+interface Props {
+  user: UserOut | null
+  onOpenAuth: () => void
+  onLogout: () => void
+}
 
 function scrollToTop(e: MouseEvent) {
   e.preventDefault()
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-export function Nav() {
+export function Nav({ user, onOpenAuth, onLogout }: Props) {
   return (
     <div className="nav-wrap">
       <nav className="site-nav" aria-label="Primary">
@@ -24,6 +31,23 @@ export function Nav() {
           <a href="#playground">Playground</a>
           <a href="#how-it-works">How it works</a>
           <a href="#datasets">Samples</a>
+        </div>
+        <div className="nav-account">
+          {user ? (
+            <>
+              <span className="nav-account-email" title={user.email}>
+                <UserIcon width={15} height={15} />
+                {user.email}
+              </span>
+              <button type="button" className="nav-signout" onClick={onLogout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <button type="button" className="nav-signin" onClick={onOpenAuth}>
+              Sign in
+            </button>
+          )}
         </div>
         <a className="btn-primary nav-cta" href="#playground">
           Launch Playground →

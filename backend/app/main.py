@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401 (registers tables on Base.metadata)
 from app.database import Base, SessionLocal, engine
-from app.routers import algorithms, experiments, images
+from app.routers import algorithms, auth, experiments, images
 from app.seed import seed_sample_images
 
 
@@ -33,6 +33,7 @@ app.add_middleware(
 app.include_router(images.router)
 app.include_router(algorithms.router)
 app.include_router(experiments.router)
+app.include_router(auth.router)
 
 
 @app.get("/health")

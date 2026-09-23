@@ -35,7 +35,9 @@ def client(tmp_path, monkeypatch):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
+    test_client = TestClient(app)
+    test_client.SessionLocal = TestingSessionLocal
+    yield test_client
     app.dependency_overrides.clear()
 
 

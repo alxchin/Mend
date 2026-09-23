@@ -7,16 +7,21 @@ from PIL import Image as PILImage
 from PIL import UnidentifiedImageError
 from sqlalchemy.orm import Session
 
+from app.auth import get_optional_user
 from app.config import settings
 from app.database import get_db
-from app.models import Image
+from app.models import Image, User
 from app.schemas import ImageOut
 
 router = APIRouter(prefix="/images", tags=["images"])
 
 
 @router.post("", response_model=ImageOut)
-def upload_image(file: UploadFile, db: Session = Depends(get_db)) -> Image:
+def upload_image(
+    file: UploadFile,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+) -> Image:
     suffix = Path(file.filename or "").suffix
     stored_name = f"{uuid.uuid4().hex}{suffix}"
     storage_dir = Path(settings.storage_dir)
@@ -42,6 +47,7 @@ def upload_image(file: UploadFile, db: Session = Depends(get_db)) -> Image:
         width=width,
         height=height,
         channels=channels,
+        user_id=current_user.id if current_user else None,
     )
     db.add(image)
     db.commit()
@@ -56,6 +62,10 @@ def list_samples(db: Session = Depends(get_db)) -> list[Image]:
 
 @router.get("/{image_id}", response_model=ImageOut)
 def get_image(image_id: int, db: Session = Depends(get_db)) -> Image:
+    # Deliberately unauthenticated: an anonymous visitor needs to see their
+    # own just-created upload before any login exists. This means privacy
+    # here is "omitted from GET /experiments' list", not access control --
+    # anyone with a valid id can fetch its detail. See the accounts plan.
     image = db.get(Image, image_id)
     if image is None:
         raise HTTPException(status_code=404, detail="Image not found")

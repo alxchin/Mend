@@ -9,9 +9,10 @@ from PIL import Image as PILImage
 from sqlalchemy.orm import Session
 
 from app.algorithms import ALGORITHMS, build_params
+from app.auth import get_current_user, get_optional_user
 from app.config import settings
 from app.database import get_db
-from app.models import Experiment, ExperimentStep, Image
+from app.models import Experiment, ExperimentStep, Image, User
 from app.processing.metrics import compute_metrics
 from app.schemas import ExperimentOut, ExperimentRunRequest, ExperimentRunResponse
 
@@ -19,7 +20,11 @@ router = APIRouter(prefix="/experiments", tags=["experiments"])
 
 
 @router.post("/run", response_model=ExperimentRunResponse)
-def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db)) -> ExperimentRunResponse:
+def run_experiment(
+    payload: ExperimentRunRequest,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user),
+) -> ExperimentRunResponse:
     spec = ALGORITHMS.get(payload.algorithm)
     if spec is None:
         raise HTTPException(status_code=400, detail=f"Unknown algorithm '{payload.algorithm}'")
@@ -68,7 +73,11 @@ def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db))
     result_path = storage_dir / result_filename
     PILImage.fromarray(result_array).save(result_path)
 
-    experiment = Experiment(image_id=payload.image_id, reference_image_id=payload.reference_image_id)
+    experiment = Experiment(
+        image_id=payload.image_id,
+        reference_image_id=payload.reference_image_id,
+        user_id=current_user.id if current_user else None,
+    )
     db.add(experiment)
     db.flush()
 
@@ -98,6 +107,7 @@ def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db))
             height=height,
             channels=channels,
             source_attribution=f"Synthetic degradation of image {payload.image_id}",
+            user_id=current_user.id if current_user else None,
         )
         db.add(degraded_image)
         db.flush()
@@ -116,6 +126,9 @@ def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db))
 
 @router.get("/{experiment_id}", response_model=ExperimentOut)
 def get_experiment(experiment_id: int, db: Session = Depends(get_db)) -> Experiment:
+    # Deliberately unauthenticated -- see the matching comment on
+    # GET /images/{image_id}. Anonymous users need to see their own
+    # just-created result; only the list endpoint below is owner-scoped.
     experiment = db.get(Experiment, experiment_id)
     if experiment is None:
         raise HTTPException(status_code=404, detail="Experiment not found")
@@ -123,9 +136,15 @@ def get_experiment(experiment_id: int, db: Session = Depends(get_db)) -> Experim
 
 
 @router.get("", response_model=list[ExperimentOut])
-def list_experiments(limit: int = 20, offset: int = 0, db: Session = Depends(get_db)) -> list[Experiment]:
+def list_experiments(
+    limit: int = 20,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[Experiment]:
     return (
         db.query(Experiment)
+        .filter(Experiment.user_id == current_user.id)
         .order_by(Experiment.id)
         .offset(offset)
         .limit(limit)

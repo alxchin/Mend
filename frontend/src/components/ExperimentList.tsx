@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react'
 import { listExperiments } from '../api/experiments'
-import type { Experiment } from '../types'
+import type { Experiment, UserOut } from '../types'
 
 interface Props {
+  user: UserOut | null
   refreshSignal: number
   onReload: (experiment: Experiment) => void
+  onOpenAuth: () => void
 }
 
-export function ExperimentList({ refreshSignal, onReload }: Props) {
+export function ExperimentList({ user, refreshSignal, onReload, onOpenAuth }: Props) {
   const [experiments, setExperiments] = useState<Experiment[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [manualTick, setManualTick] = useState(0)
 
   useEffect(() => {
+    if (!user) return
     let cancelled = false
     setLoading(true)
     setError(null)
@@ -30,7 +33,19 @@ export function ExperimentList({ refreshSignal, onReload }: Props) {
     return () => {
       cancelled = true
     }
-  }, [refreshSignal, manualTick])
+  }, [user, refreshSignal, manualTick])
+
+  if (!user) {
+    return (
+      <div className="panel">
+        <h2>Past experiments</h2>
+        <p className="hint">Sign in to save and revisit your experiment history.</p>
+        <button type="button" onClick={onOpenAuth}>
+          Sign in
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="panel">

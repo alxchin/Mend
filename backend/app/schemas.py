@@ -3,6 +3,28 @@ import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+
+
+class SignupRequest(BaseModel):
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserOut
+
+
 class ImageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

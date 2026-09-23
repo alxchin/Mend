@@ -128,6 +128,139 @@ a.btn-primary.nav-cta {
   }
 }
 
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-account-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.nav-signin,
+.nav-signout {
+  padding: 7px 16px;
+  font-size: 13.5px;
+}
+
+/* ---------- auth modal ---------- */
+
+.auth-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 5, 8, 0.65);
+  backdrop-filter: blur(4px);
+  animation: fadeInUp 0.2s ease both;
+}
+
+.auth-modal {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  gap: 18px;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.auth-modal-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--code-bg);
+  width: fit-content;
+
+  button {
+    border: none;
+    background: transparent;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+}
+
+.auth-tab-active {
+  background: var(--gradient) !important;
+  color: #fff !important;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text);
+
+  input {
+    font: inherit;
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text-h);
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.auth-form > button.btn-primary {
+  width: 100%;
+  justify-content: center;
+}
+
+.auth-hint {
+  margin: 0;
+  text-align: center;
+}
+
+.auth-switch {
+  padding: 0;
+  border: none;
+  background: none;
+  width: auto;
+  display: inline;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* ---------- hero ---------- */
 
 .hero {

@@ -22,7 +22,9 @@ log — this file is what actually gets checked right before deploying.
 - [ ] Confirm `alembic` (or equivalent) is in place before the first deploy
   if the schema might change after go-live — `create_all` (current approach)
   is fine for a fresh DB but not for migrating an existing one without data
-  loss.
+  loss. The 2026-09-23 accounts feature already hit this in dev (needed a
+  hand-written `ALTER TABLE` against the live Postgres) — see `progress.md`.
+  Set up Alembic before the next schema change, not after another one-off.
 
 ## Frontend
 

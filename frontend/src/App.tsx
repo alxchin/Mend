@@ -3,6 +3,8 @@ import { getHealth } from './api/health'
 import { listAlgorithms } from './api/algorithms'
 import { experimentResultUrl, runExperiment } from './api/experiments'
 import { getImage, imageFileUrl, listSampleImages } from './api/images'
+import { getAuthToken, setAuthToken } from './api/client'
+import * as authApi from './api/auth'
 import { ImageUploader } from './components/ImageUploader'
 import { AlgorithmForm } from './components/AlgorithmForm'
 import { BeforeAfterSlider } from './components/BeforeAfterSlider'
@@ -18,7 +20,8 @@ import { SampleDatasets } from './components/SampleDatasets'
 import { MetricsShowcase } from './components/MetricsShowcase'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
-import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut } from './types'
+import { AuthModal } from './components/AuthModal'
+import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut, UserOut } from './types'
 import './App.css'
 
 type BackendStatus = 'checking' | 'ok' | 'unreachable'
@@ -46,11 +49,52 @@ function App() {
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
   const autoRunTriggered = useRef(false)
 
+  const [user, setUser] = useState<UserOut | null>(null)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+
   useEffect(() => {
     getHealth()
       .then(() => setStatus('ok'))
       .catch(() => setStatus('unreachable'))
   }, [])
+
+  useEffect(() => {
+    if (!getAuthToken()) return
+    authApi
+      .getMe()
+      .then(setUser)
+      .catch(() => {
+        // Stored token is stale/expired -- clear it rather than retrying a
+        // request that will keep failing on every future page load.
+        setAuthToken(null)
+        setUser(null)
+      })
+  }, [])
+
+  async function handleSignup(email: string, password: string): Promise<UserOut> {
+    const { token, user: newUser } = await authApi.signup(email, password)
+    setAuthToken(token)
+    setUser(newUser)
+    return newUser
+  }
+
+  async function handleLogin(email: string, password: string): Promise<UserOut> {
+    const { token, user: loggedInUser } = await authApi.login(email, password)
+    setAuthToken(token)
+    setUser(loggedInUser)
+    return loggedInUser
+  }
+
+  async function handleLogout() {
+    try {
+      await authApi.logout()
+    } catch {
+      // Even if the request fails (e.g. token already expired), still clear
+      // local state so the UI reflects "signed out."
+    }
+    setAuthToken(null)
+    setUser(null)
+  }
 
   useEffect(() => {
     listAlgorithms()
@@ -217,7 +261,14 @@ function App() {
 
   return (
     <>
-      <Nav />
+      <Nav user={user} onOpenAuth={() => setAuthModalOpen(true)} onLogout={handleLogout} />
+      {authModalOpen && (
+        <AuthModal
+          onClose={() => setAuthModalOpen(false)}
+          onSignup={handleSignup}
+          onLogin={handleLogin}
+        />
+      )}
       <Hero
         status={status}
         algorithms={algorithms}
@@ -301,7 +352,12 @@ function App() {
           </>
         )}
 
-        <ExperimentList refreshSignal={historyRefreshSignal} onReload={handleReloadExperiment} />
+        <ExperimentList
+          user={user}
+          refreshSignal={historyRefreshSignal}
+          onReload={handleReloadExperiment}
+          onOpenAuth={() => setAuthModalOpen(true)}
+        />
       </main>
 
       <FinalCta />

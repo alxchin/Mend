@@ -47,19 +47,29 @@ Browser never talks to the database directly — always Browser → Backend → 
 ## 4. Data Model
 
 ```
+users
+  id, email (unique), password_hash, created_at
+
+auth_tokens
+  id, token_hash (unique), user_id (FK -> users.id), created_at, expires_at
+
 images
   id, filename, storage_path, uploaded_at, width, height, channels,
-  is_sample, source_attribution
+  is_sample, source_attribution, user_id (nullable FK -> users.id)
 
 experiments
   id, image_id (FK -> images.id), reference_image_id (nullable FK -> images.id),
-  created_at, notes
+  created_at, notes, user_id (nullable FK -> users.id)
 
 experiment_steps
   id, experiment_id (FK -> experiments.id), order_index,
   algorithm_name, params (JSON), result_storage_path,
   psnr, ssim, mse, processing_time_ms
 ```
+
+`user_id` on `images`/`experiments` is nullable: uploads/runs work fully
+anonymously (the landing page's zero-click demo depends on this), and only
+get attributed to an account when the requester is authenticated.
 
 Note: `experiment_steps` is modeled as a list from day one, even though MVP
 only ever writes one row per experiment. This means multi-step pipelines
@@ -90,7 +100,12 @@ POST   /experiments/run           # { image_id, algorithm, params,
                                    # synthetic degradation also returns a new image_id
                                    # and reference_image_id for a follow-up run
 GET    /experiments/:id           # fetch a saved experiment
-GET    /experiments               # list saved experiments (paginated)
+GET    /experiments               # list the CALLER's saved experiments (paginated, requires auth)
+
+POST   /auth/signup               # { email, password } -> { token, user }
+POST   /auth/login                # { email, password } -> { token, user }
+POST   /auth/logout               # invalidates the caller's token
+GET    /auth/me                   # the authenticated caller's user record
 ```
 
 ## 6. MVP Scope (build in 1–2 weeks)
@@ -176,7 +191,10 @@ GET    /experiments               # list saved experiments (paginated)
 2. Parameter sweeps (run one algorithm across a param range; good use case to
    introduce a background worker + progress polling)
 3. Move local disk files to S3-compatible storage
-4. Authentication (per-user experiments)
+4. ~~Authentication (per-user experiments)~~ — done 2026-09-23, see `progress.md`.
+   Bearer-token accounts scope "Past experiments" per user; the core demo
+   stays fully anonymous. Follow-up: real `alembic` migrations (see
+   `DEPLOY_CHECKLIST.md`), email verification/password reset (deferred).
 5. Redis + RQ/Celery for async processing once pipelines make single requests slow
 6. Additional algorithms: Richardson-Lucy deconvolution (iterative vs. Wiener's
    closed-form), bilateral filtering, non-local means denoising

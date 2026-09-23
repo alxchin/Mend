@@ -1,3 +1,13 @@
+export interface UserOut {
+  id: number
+  email: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: UserOut
+}
+
 export interface ImageOut {
   id: number
   filename: string
