@@ -1,21 +1,23 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --surface: #ffffff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-2: #ff4fa3;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
+  /* Dark is the permanent, unconditional default — this is a portfolio
+     piece and its branding shouldn't change with a visitor's OS setting. */
+  --text: #9099a8;
+  --text-h: #f2f4f8;
+  --bg: #07080c;
+  --surface: #10121a;
+  --border: #262a36;
+  --code-bg: #161923;
+  --accent: #22d3ee;
+  --accent-2: #a78bfa;
+  --accent-bg: rgba(34, 211, 238, 0.12);
+  --accent-border: rgba(34, 211, 238, 0.4);
   --gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
-  --social-bg: rgba(244, 243, 236, 0.5);
+  --social-bg: rgba(38, 42, 54, 0.5);
   --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-  --glow: rgba(170, 59, 255, 0.28);
-  --ambient-1: rgba(170, 59, 255, 0.16);
-  --ambient-2: rgba(255, 79, 163, 0.13);
+    rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
+  --glow: rgba(34, 211, 238, 0.3);
+  --ambient-1: rgba(34, 211, 238, 0.13);
+  --ambient-2: rgba(167, 139, 250, 0.13);
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -23,7 +25,7 @@
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: light dark;
+  color-scheme: dark;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -36,29 +38,8 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #0b0b10;
-    --surface: #16171f;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-2: #ff6fb5;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-    --glow: rgba(192, 132, 252, 0.35);
-    --ambient-1: rgba(192, 132, 252, 0.14);
-    --ambient-2: rgba(255, 111, 181, 0.11);
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+#social .button-icon {
+  filter: invert(1) brightness(2);
 }
 
 #root {

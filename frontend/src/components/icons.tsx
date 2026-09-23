@@ -97,6 +97,36 @@ export function DeltaIcon(props: IconProps) {
   )
 }
 
+export function HistoryIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8" />
+      <path d="M3 4v4h4" />
+      <path d="M12 8v4l3 2" />
+    </svg>
+  )
+}
+
+export function CompareIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="5" width="12" height="14" rx="2" />
+      <rect x="9" y="5" width="12" height="14" rx="2" />
+    </svg>
+  )
+}
+
+export function ImagesIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3" y="7" width="14" height="13" rx="2" />
+      <path d="M7 3h14v13" />
+      <circle cx="8.5" cy="12.5" r="1.5" />
+      <path d="m5 18 3.5-4 3 3 2.5-3 3 4" />
+    </svg>
+  )
+}
+
 export function DenoiseIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

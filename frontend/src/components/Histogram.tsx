@@ -4,6 +4,7 @@ import { BIN_COUNT, binRange, loadHistogramStats, type HistogramStats } from '..
 interface Props {
   beforeUrl: string
   afterUrl: string
+  compact?: boolean
 }
 
 const CHART_WIDTH = BIN_COUNT
@@ -13,7 +14,7 @@ function fmt(value: number, digits = 1): string {
   return value.toFixed(digits)
 }
 
-export function Histogram({ beforeUrl, afterUrl }: Props) {
+export function Histogram({ beforeUrl, afterUrl, compact = false }: Props) {
   const [before, setBefore] = useState<HistogramStats | null>(null)
   const [after, setAfter] = useState<HistogramStats | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +51,7 @@ export function Histogram({ beforeUrl, afterUrl }: Props) {
     .join(' ')
 
   return (
-    <div className="histogram">
+    <div className={`histogram${compact ? ' histogram-compact' : ''}`}>
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
         className="histogram-svg"
@@ -84,40 +85,44 @@ export function Histogram({ beforeUrl, afterUrl }: Props) {
         })}
         <polyline points={linePoints} className="histogram-line-after" />
       </svg>
-      <div className="histogram-legend">
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-area" /> Before (area)
-        </span>
-        <span className="legend-item">
-          <span className="legend-swatch legend-swatch-line" /> After (line)
-        </span>
-      </div>
-      <dl className="metrics-grid">
-        <div>
-          <dt>Before mean ± std</dt>
-          <dd>
-            {fmt(before.mean)} ± {fmt(before.std)}
-          </dd>
-        </div>
-        <div>
-          <dt>After mean ± std</dt>
-          <dd>
-            {fmt(after.mean)} ± {fmt(after.std)}
-          </dd>
-        </div>
-        <div>
-          <dt>Before range</dt>
-          <dd>
-            {before.min}–{before.max}
-          </dd>
-        </div>
-        <div>
-          <dt>After range</dt>
-          <dd>
-            {after.min}–{after.max}
-          </dd>
-        </div>
-      </dl>
+      {!compact && (
+        <>
+          <div className="histogram-legend">
+            <span className="legend-item">
+              <span className="legend-swatch legend-swatch-area" /> Before (area)
+            </span>
+            <span className="legend-item">
+              <span className="legend-swatch legend-swatch-line" /> After (line)
+            </span>
+          </div>
+          <dl className="metrics-grid">
+            <div>
+              <dt>Before mean ± std</dt>
+              <dd>
+                {fmt(before.mean)} ± {fmt(before.std)}
+              </dd>
+            </div>
+            <div>
+              <dt>After mean ± std</dt>
+              <dd>
+                {fmt(after.mean)} ± {fmt(after.std)}
+              </dd>
+            </div>
+            <div>
+              <dt>Before range</dt>
+              <dd>
+                {before.min}–{before.max}
+              </dd>
+            </div>
+            <div>
+              <dt>After range</dt>
+              <dd>
+                {after.min}–{after.max}
+              </dd>
+            </div>
+          </dl>
+        </>
+      )}
     </div>
   )
 }

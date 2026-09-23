@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getHealth } from './api/health'
 import { listAlgorithms } from './api/algorithms'
 import { experimentResultUrl, runExperiment } from './api/experiments'
@@ -10,6 +10,7 @@ import { MetricsPanel } from './components/MetricsPanel'
 import { Histogram } from './components/Histogram'
 import { ExperimentList } from './components/ExperimentList'
 import { AlgorithmShowcase } from './components/AlgorithmShowcase'
+import { AppFeatures } from './components/AppFeatures'
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
@@ -43,6 +44,7 @@ function App() {
   const [runError, setRunError] = useState<string | null>(null)
   const [lastRun, setLastRun] = useState<{ inputImageId: number; response: ExperimentRunResponse } | null>(null)
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
+  const autoRunTriggered = useRef(false)
 
   useEffect(() => {
     getHealth()
@@ -90,7 +92,7 @@ function App() {
     setParams((prev) => ({ ...prev, [name]: value }))
   }
 
-  async function handleRun() {
+  async function handleRun(overrideAlgorithm?: string, overrideParams?: Record<string, number>) {
     if (!image) return
     setRunning(true)
     setRunError(null)
@@ -98,8 +100,8 @@ function App() {
     try {
       const response = await runExperiment({
         image_id: inputImageId,
-        algorithm: selectedAlgorithm,
-        params,
+        algorithm: overrideAlgorithm ?? selectedAlgorithm,
+        params: overrideParams ?? params,
         reference_image_id: referenceImageId,
       })
       setLastRun({ inputImageId, response })
@@ -135,6 +137,25 @@ function App() {
     scrollToStep('image-step')
   }
 
+  function handleHeroFilterPick(name: string) {
+    const spec = algorithms.find((a) => a.name === name)
+    const nextParams = defaultParams(spec)
+    setSelectedAlgorithm(name)
+    setParams(nextParams)
+    void handleRun(name, nextParams)
+  }
+
+  // Give the hero's live preview a real result to show without the visitor
+  // clicking anything: once the auto-loaded sample and the algorithm list
+  // have both arrived, run the default algorithm against it exactly once.
+  useEffect(() => {
+    if (autoRunTriggered.current) return
+    if (!image || algorithms.length === 0 || !selectedAlgorithm) return
+    autoRunTriggered.current = true
+    void handleRun()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [image, algorithms, selectedAlgorithm])
+
   async function handleReloadExperiment(experiment: Experiment) {
     setRunError(null)
     try {
@@ -158,15 +179,25 @@ function App() {
   return (
     <>
       <Nav />
-      <Hero status={status} />
+      <Hero
+        status={status}
+        algorithms={algorithms}
+        selectedAlgorithm={selectedAlgorithm}
+        image={image}
+        lastRun={lastRun}
+        running={running}
+        onFilterPick={handleHeroFilterPick}
+      />
 
-      <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
+      <AppFeatures />
 
       <HowItWorks />
 
       <SampleDatasets samples={samples} onPick={handleSamplePick} />
 
       <MetricsShowcase />
+
+      <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 
       <section className="playground-intro" id="playground">
         <p className="playground-kicker">Try it live</p>
@@ -202,7 +233,7 @@ function App() {
               disabled={algorithms.length === 0}
               onSelect={handleSelectAlgorithm}
               onParamChange={handleParamChange}
-              onRun={handleRun}
+              onRun={() => handleRun()}
             />
 
             {runError && <p className="error">{runError}</p>}
