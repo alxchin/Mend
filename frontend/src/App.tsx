@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getHealth } from './api/health'
+import { withRetry } from './lib/retry'
 import { listAlgorithms } from './api/algorithms'
 import { experimentResultUrl, runExperiment } from './api/experiments'
 import { getImage, imageFileUrl, listSampleImages } from './api/images'
@@ -62,7 +63,7 @@ function App() {
   }
 
   useEffect(() => {
-    getHealth()
+    withRetry(getHealth)
       .then(() => setStatus('ok'))
       .catch(() => setStatus('unreachable'))
   }, [])
@@ -135,7 +136,7 @@ function App() {
   }
 
   useEffect(() => {
-    listAlgorithms()
+    withRetry(listAlgorithms)
       .then((list) => {
         setAlgorithms(list)
         if (list.length > 0) {
@@ -147,7 +148,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    listSampleImages()
+    withRetry(listSampleImages)
       .then((list) => {
         setSamples(list)
         // Let a first-time visitor see the tool working immediately,

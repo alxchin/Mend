@@ -45,9 +45,9 @@ export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, ru
       <div className="hero-copy">
         <p className="hero-kicker">
           <span className="status-dot" data-status={status} aria-hidden="true" />
-          {status === 'checking' && 'Connecting to backend…'}
+          {status === 'checking' && 'Waking up the server — first visit can take up to a minute…'}
           {status === 'ok' && 'An interactive image-processing lab'}
-          {status === 'unreachable' && 'Backend unreachable — start the API to continue'}
+          {status === 'unreachable' && "Can't reach the server right now — please try again in a moment"}
         </p>
         <h1>
           Learn image processing
