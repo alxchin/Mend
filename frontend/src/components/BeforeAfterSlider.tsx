@@ -18,9 +18,9 @@ export function BeforeAfterSlider({
   return (
     <div className="slider-wrap">
       <div className="slider-frame">
-        <img src={beforeUrl} alt={beforeLabel} className="slider-img" />
+        <img src={beforeUrl} alt={beforeLabel} className="slider-img" crossOrigin="anonymous" />
         <div className="slider-img slider-after" style={{ clipPath: `inset(0 0 0 ${percent}%)` }}>
-          <img src={afterUrl} alt={afterLabel} />
+          <img src={afterUrl} alt={afterLabel} crossOrigin="anonymous" />
         </div>
         <div className="slider-divider" style={{ left: `${percent}%` }} />
         <span className="slider-tag slider-tag-left">{beforeLabel}</span>

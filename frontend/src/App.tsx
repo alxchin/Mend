@@ -139,8 +139,13 @@ function App() {
 
       <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 
-      <main className="workspace" id="playground">
-        <ImageUploader onImageReady={handleImageReady} />
+      <section className="playground-intro" id="playground">
+        <p className="playground-kicker">Try it live</p>
+        <h2 className="playground-heading">A real pipeline, not a mockup. Start with the sample below, or upload your own.</h2>
+      </section>
+
+      <main className="workspace">
+        <ImageUploader onImageReady={handleImageReady} autoLoadSample />
 
         {algorithmsError && <p className="error">{algorithmsError}</p>}
 
@@ -152,7 +157,12 @@ function App() {
                 {image.filename} — {image.width}×{image.height}
                 {referenceImageId != null && ' — comparing against a known clean reference'}
               </p>
-              <img className="working-thumb" src={imageFileUrl(image.id)} alt={image.filename} />
+              <img
+                className="working-thumb"
+                src={imageFileUrl(image.id)}
+                alt={image.filename}
+                crossOrigin="anonymous"
+              />
             </div>
 
             <AlgorithmForm

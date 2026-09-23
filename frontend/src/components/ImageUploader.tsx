@@ -4,18 +4,27 @@ import type { ImageOut } from '../types'
 
 interface Props {
   onImageReady: (image: ImageOut) => void
+  autoLoadSample?: boolean
 }
 
-export function ImageUploader({ onImageReady }: Props) {
+export function ImageUploader({ onImageReady, autoLoadSample = false }: Props) {
   const [samples, setSamples] = useState<ImageOut[]>([])
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const onImageReadyRef = useRef(onImageReady)
+  onImageReadyRef.current = onImageReady
 
   useEffect(() => {
     listSampleImages()
-      .then(setSamples)
+      .then((list) => {
+        setSamples(list)
+        // Let a first-time visitor see the tool working immediately,
+        // without requiring an upload first.
+        if (autoLoadSample && list.length > 0) onImageReadyRef.current(list[0])
+      })
       .catch(() => setSamples([]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function handleFile(file: File) {
@@ -69,7 +78,7 @@ export function ImageUploader({ onImageReady }: Props) {
                 className="sample-thumb"
                 onClick={() => onImageReady(sample)}
               >
-                <img src={imageFileUrl(sample.id)} alt={sample.filename} />
+                <img src={imageFileUrl(sample.id)} alt={sample.filename} crossOrigin="anonymous" />
                 <span>{sample.filename}</span>
               </button>
             ))}

@@ -5,13 +5,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401 (registers tables on Base.metadata)
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.routers import algorithms, experiments, images
+from app.seed import seed_sample_images
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(engine)
+    db = SessionLocal()
+    try:
+        seed_sample_images(db)
+    finally:
+        db.close()
     yield
 
 
