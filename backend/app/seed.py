@@ -7,9 +7,13 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.models import Image
 
-# All four are bundled directly with scikit-image (no network fetch at
+# All five are bundled directly with scikit-image (no network fetch at
 # startup) and are public-domain / permissively-licensed test images.
+# chelsea.png is listed first -- its color/texture makes a synthetic
+# blur-then-restore pass dramatically visible, so the frontend uses it
+# as the default hero demo image (samples[0]).
 SAMPLE_SPECS = [
+    ("chelsea.png", skdata.chelsea, "Chelsea the cat, bundled with scikit-image."),
     ("cameraman.png", skdata.camera, "Classic image-processing benchmark image, bundled with scikit-image."),
     ("astronaut.png", skdata.astronaut, "Portrait of astronaut Eileen Collins, bundled with scikit-image."),
     ("coins.png", skdata.coins, "Coins on a flatbed scanner, bundled with scikit-image."),

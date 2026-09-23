@@ -46,6 +46,7 @@ export function AppFeatures() {
     <section className="app-features" id="features" aria-label="What Mend offers">
       <p className="section-kicker">Powerful features</p>
       <h2 className="section-heading">More than just filters.</h2>
+      <p className="section-subtitle">A complete, interactive lab for image reconstruction and analysis.</p>
       <div className="app-features-grid">
         {FEATURES.map((feature, i) => (
           <div className="showcase-card app-feature-card" key={feature.title} style={{ animationDelay: `${0.05 * i}s` }}>

@@ -1,69 +1,122 @@
-import { ClockIcon, DeltaIcon, FftIcon, GaugeIcon, HistogramIcon, TargetIcon } from './icons'
-import type { IconProps } from './icons'
-import type { ReactElement } from 'react'
+import { experimentResultUrl } from '../api/experiments'
+import { imageFileUrl } from '../api/images'
+import { Histogram } from './Histogram'
+import { SpectrumBars } from './SpectrumBars'
+import { ClockIcon, DeltaIcon, GaugeIcon, TargetIcon } from './icons'
+import type { ExperimentRunResponse } from '../types'
 
-interface Metric {
-  icon: (props: IconProps) => ReactElement
-  label: string
-  description: string
-  conditional?: boolean
+interface LastRun {
+  inputImageId: number
+  response: ExperimentRunResponse
 }
 
-const METRICS: Metric[] = [
-  {
-    icon: GaugeIcon,
-    label: 'PSNR',
-    description: 'Peak signal-to-noise ratio, in dB — how close the result is to a known-clean reference.',
-    conditional: true,
-  },
-  {
-    icon: TargetIcon,
-    label: 'SSIM',
-    description: 'Structural similarity, 0 to 1 — how well structure and contrast are preserved, not just pixel values.',
-    conditional: true,
-  },
-  {
-    icon: DeltaIcon,
-    label: 'MSE',
-    description: 'Mean squared error against the reference — the raw pixel-level distance the other two metrics build on.',
-    conditional: true,
-  },
-  {
-    icon: HistogramIcon,
-    label: 'Histogram',
-    description: 'A 64-bin luminance histogram, computed client-side, comparing intensity distribution before and after.',
-  },
-  {
-    icon: FftIcon,
-    label: 'FFT spectrum',
-    description: "The image's 2D Fourier transform — reveals dominant spatial frequencies and periodic structure.",
-  },
-  {
-    icon: ClockIcon,
-    label: 'Processing time',
-    description: 'How long the algorithm actually took to run, measured server-side in milliseconds.',
-  },
-]
+interface Props {
+  lastRun: LastRun | null
+}
 
-export function MetricsShowcase() {
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v))
+}
+
+export function MetricsShowcase({ lastRun }: Props) {
+  const step = lastRun?.response.experiment.steps[0]
+  const hasReference = lastRun?.response.experiment.reference_image_id != null
+
   return (
     <section className="metrics-showcase" aria-label="What Mend measures">
       <p className="section-kicker">Measure what matters</p>
-      <h2 className="section-heading">More than a visual filter.</h2>
+      <h2 className="section-heading">Live output, not just a filter.</h2>
       <p className="metrics-note">
-        PSNR, SSIM, and MSE need a known-clean reference — they appear automatically after a degradation experiment
-        like Simulate Blur → Wiener Deconvolution. Histogram, FFT spectrum, and processing time are always available.
+        These are the actual numbers from the demo above — not example data. PSNR/SSIM/MSE need a known-clean
+        reference, so they appear after a degradation experiment like Simulate Blur → Wiener Deconvolution.
       </p>
-      <div className="metrics-showcase-grid">
-        {METRICS.map((metric, i) => (
-          <div className="metric-card" key={metric.label} style={{ animationDelay: `${0.05 * i}s` }}>
-            <span className={`metric-icon${metric.conditional ? ' metric-icon-conditional' : ''}`}>
-              <metric.icon />
+
+      <div className="metrics-strip">
+        <div className="metric-live-card">
+          <span className="metric-live-icon">
+            <GaugeIcon />
+          </span>
+          <div className="metric-live-body">
+            <span className="metric-live-label">PSNR</span>
+            <span className="metric-live-value">
+              {step?.psnr != null ? step.psnr.toFixed(1) : '—'}
+              <small>dB</small>
             </span>
-            <span className="metric-label">{metric.label}</span>
-            <span className="metric-desc">{metric.description}</span>
+            <div className="metric-live-bar">
+              <div className="metric-live-fill" style={{ width: `${clamp01((step?.psnr ?? 0) / 40) * 100}%` }} />
+            </div>
           </div>
-        ))}
+        </div>
+
+        <div className="metric-live-card">
+          <span className="metric-live-icon">
+            <TargetIcon />
+          </span>
+          <div className="metric-live-body">
+            <span className="metric-live-label">SSIM</span>
+            <span className="metric-live-value">{step?.ssim != null ? step.ssim.toFixed(3) : '—'}</span>
+            <div className="metric-live-bar">
+              <div className="metric-live-fill" style={{ width: `${clamp01(step?.ssim ?? 0) * 100}%` }} />
+            </div>
+          </div>
+        </div>
+
+        <div className="metric-live-card">
+          <span className="metric-live-icon">
+            <DeltaIcon />
+          </span>
+          <div className="metric-live-body">
+            <span className="metric-live-label">MSE</span>
+            <span className="metric-live-value">{step?.mse != null ? step.mse.toFixed(1) : '—'}</span>
+            <div className="metric-live-bar">
+              <div
+                className="metric-live-fill"
+                style={{ width: `${clamp01(1 - (step?.mse ?? 0) / 800) * 100}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="metric-live-card">
+          <span className="metric-live-icon">
+            <ClockIcon />
+          </span>
+          <div className="metric-live-body">
+            <span className="metric-live-label">Processing time</span>
+            <span className="metric-live-value">
+              {step?.processing_time_ms != null ? step.processing_time_ms.toFixed(0) : '—'}
+              <small>ms</small>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {!hasReference && (
+        <p className="metrics-note metrics-note-small">
+          Waiting for a reference-backed run to populate these — this loads automatically on the demo above.
+        </p>
+      )}
+
+      <div className="metrics-charts">
+        <div className="metrics-chart-card">
+          <p className="metrics-chart-label">Pixel histogram</p>
+          {lastRun ? (
+            <Histogram
+              compact
+              key={lastRun.response.experiment.id}
+              beforeUrl={imageFileUrl(lastRun.inputImageId)}
+              afterUrl={experimentResultUrl(lastRun.response.experiment.id)}
+            />
+          ) : (
+            <div className="metrics-chart-placeholder" />
+          )}
+        </div>
+        <div className="metrics-chart-card metrics-chart-fft">
+          <p className="metrics-chart-label">FFT magnitude spectrum</p>
+          <div className="metrics-fft-visual">
+            <SpectrumBars />
+          </div>
+        </div>
       </div>
     </section>
   )

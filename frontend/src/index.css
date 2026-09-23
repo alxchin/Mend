@@ -11,7 +11,7 @@
   --accent-2: #a78bfa;
   --accent-bg: rgba(34, 211, 238, 0.12);
   --accent-border: rgba(34, 211, 238, 0.4);
-  --gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --gradient: linear-gradient(135deg, var(--accent), #6366f1 55%, var(--accent-2));
   --social-bg: rgba(38, 42, 54, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.45) 0 10px 15px -3px, rgba(0, 0, 0, 0.3) 0 4px 6px -2px;
@@ -60,9 +60,24 @@ html {
 body {
   margin: 0;
   background:
-    radial-gradient(720px 420px at 12% -8%, var(--ambient-1), transparent 60%),
-    radial-gradient(640px 420px at 100% 0%, var(--ambient-2), transparent 55%),
+    /* faint scientific grid */
+    linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    /* faint spectral dot scatter */
+    radial-gradient(rgba(34, 211, 238, 0.18) 1px, transparent 1.4px),
+    /* ambient color glows */
+    radial-gradient(760px 460px at 10% -6%, var(--ambient-1), transparent 60%),
+    radial-gradient(680px 460px at 100% 4%, var(--ambient-2), transparent 55%),
+    radial-gradient(900px 560px at 50% 95%, rgba(167, 139, 250, 0.1), transparent 60%),
     var(--bg);
+  background-size:
+    56px 56px,
+    56px 56px,
+    140px 140px,
+    auto,
+    auto,
+    auto,
+    auto;
   background-attachment: fixed;
   min-height: 100svh;
 }

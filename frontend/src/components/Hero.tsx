@@ -15,6 +15,16 @@ interface LastRun {
   response: ExperimentRunResponse
 }
 
+// Short landing-page labels for a curated subset of the real algorithms --
+// full names/descriptions only appear in the actual playground below.
+const HERO_FILTERS = [
+  { name: 'gaussian_denoise', label: 'Denoise' },
+  { name: 'unsharp_mask', label: 'Sharpen' },
+  { name: 'clahe', label: 'CLAHE' },
+  { name: 'fft_view', label: 'FFT' },
+  { name: 'wiener_deconvolve', label: 'Wiener' },
+]
+
 interface Props {
   status: BackendStatus
   algorithms: AlgorithmSpec[]
@@ -27,6 +37,8 @@ interface Props {
 
 export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, running, onFilterPick }: Props) {
   const demoReady = image != null && lastRun != null
+  const availableNames = new Set(algorithms.map((a) => a.name))
+  const heroFilters = HERO_FILTERS.filter((f) => availableNames.has(f.name))
 
   return (
     <header className="hero" id="top">
@@ -43,9 +55,8 @@ export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, ru
           by <span className="hero-highlight">seeing it happen.</span>
         </h1>
         <p className="hero-sub">
-          Explore denoising, sharpening, contrast enhancement, FFT analysis, and Wiener
-          deconvolution — implemented from the math up, with PSNR/SSIM/MSE to prove a
-          reconstruction actually helped.
+          Explore denoising, sharpening, frequency analysis, and image reconstruction directly
+          in your browser.
         </p>
         <div className="hero-ctas">
           <a className="btn-primary" href="#playground">
@@ -67,19 +78,19 @@ export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, ru
           <div className="hero-demo-filters" role="group" aria-label="Apply filter">
             <p className="hero-demo-filters-label">Apply filter</p>
             <div className="hero-filter-list">
-              {algorithms.map((alg) => {
-                const Icon = ALGORITHM_ICONS[alg.name] ?? WienerIcon
-                const active = alg.name === selectedAlgorithm
+              {heroFilters.map((f) => {
+                const Icon = ALGORITHM_ICONS[f.name] ?? WienerIcon
+                const active = f.name === selectedAlgorithm
                 return (
                   <button
                     type="button"
-                    key={alg.name}
+                    key={f.name}
                     className={`hero-filter-btn${active ? ' hero-filter-btn-active' : ''}`}
-                    onClick={() => onFilterPick(alg.name)}
+                    onClick={() => onFilterPick(f.name)}
                     disabled={running}
                   >
-                    <Icon width={14} height={14} />
-                    {alg.label}
+                    <Icon width={13} height={13} />
+                    {f.label}
                   </button>
                 )
               })}
@@ -88,6 +99,7 @@ export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, ru
 
           <div className={`hero-demo-media${running ? ' hero-demo-media-loading' : ''}`}>
             <BeforeAfterSlider
+              compact
               beforeUrl={imageFileUrl(lastRun.inputImageId)}
               afterUrl={experimentResultUrl(lastRun.response.experiment.id)}
             />
@@ -109,8 +121,6 @@ export function Hero({ status, algorithms, selectedAlgorithm, image, lastRun, ru
               <SpectrumBars />
             </div>
           </div>
-
-          <p className="hero-demo-caption">Same image. A clearer story.</p>
         </div>
       ) : (
         <HeroVisual />

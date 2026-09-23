@@ -69,8 +69,11 @@ function App() {
       .then((list) => {
         setSamples(list)
         // Let a first-time visitor see the tool working immediately,
-        // without requiring an upload first.
-        if (list.length > 0) handleImageReady(list[0])
+        // without requiring an upload first. Prefer chelsea.png for the
+        // hero demo -- it has the color/texture to make a blur-then-restore
+        // pass dramatically visible, unlike the flatter benchmark images.
+        const heroImage = list.find((s) => s.filename === 'chelsea.png') ?? list[0]
+        if (heroImage) handleImageReady(heroImage)
       })
       .catch(() => setSamples([]))
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,17 +95,22 @@ function App() {
     setParams((prev) => ({ ...prev, [name]: value }))
   }
 
-  async function handleRun(overrideAlgorithm?: string, overrideParams?: Record<string, number>) {
-    if (!image) return
+  async function handleRun(
+    overrideAlgorithm?: string,
+    overrideParams?: Record<string, number>,
+    overrideImageId?: number,
+    overrideReferenceImageId?: number | null,
+  ): Promise<ExperimentRunResponse | null> {
+    const inputImageId = overrideImageId ?? image?.id
+    if (inputImageId == null) return null
     setRunning(true)
     setRunError(null)
-    const inputImageId = image.id
     try {
       const response = await runExperiment({
         image_id: inputImageId,
         algorithm: overrideAlgorithm ?? selectedAlgorithm,
         params: overrideParams ?? params,
-        reference_image_id: referenceImageId,
+        reference_image_id: overrideReferenceImageId !== undefined ? overrideReferenceImageId : referenceImageId,
       })
       setLastRun({ inputImageId, response })
       setHistoryRefreshSignal((n) => n + 1)
@@ -111,8 +119,10 @@ function App() {
         setImage(generated)
         setReferenceImageId(response.generated_reference_image_id)
       }
+      return response
     } catch (err) {
       setRunError(err instanceof Error ? err.message : 'Run failed')
+      return null
     } finally {
       setRunning(false)
     }
@@ -139,22 +149,51 @@ function App() {
 
   function handleHeroFilterPick(name: string) {
     const spec = algorithms.find((a) => a.name === name)
-    const nextParams = defaultParams(spec)
+    // Wiener deconvolution only makes sense with the same PSF that actually
+    // degraded the image -- reuse runHeroDemo's params rather than the
+    // algorithm's generic defaults, which wouldn't match this blur.
+    const nextParams =
+      name === 'wiener_deconvolve'
+        ? { ...defaultParams(spec), sigma: 3.5, psf_size: 21, k: 0.02 }
+        : defaultParams(spec)
     setSelectedAlgorithm(name)
     setParams(nextParams)
     void handleRun(name, nextParams)
   }
 
-  // Give the hero's live preview a real result to show without the visitor
-  // clicking anything: once the auto-loaded sample and the algorithm list
-  // have both arrived, run the default algorithm against it exactly once.
+  // Give the hero's live preview a dramatic, real result to show without the
+  // visitor clicking anything: synthetically degrade the auto-loaded sample
+  // (real Gaussian blur + noise, not a subtle default) then restore it with
+  // Wiener deconvolution, so the before/after is obviously different -- the
+  // same simulate_blur -> wiener_deconvolve round trip a user could do by
+  // hand, just run automatically once on load.
   useEffect(() => {
     if (autoRunTriggered.current) return
-    if (!image || algorithms.length === 0 || !selectedAlgorithm) return
+    if (!image || algorithms.length === 0) return
     autoRunTriggered.current = true
-    void handleRun()
+    void runHeroDemo(image.id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image, algorithms, selectedAlgorithm])
+  }, [image, algorithms])
+
+  async function runHeroDemo(cleanImageId: number) {
+    const blurSpec = algorithms.find((a) => a.name === 'simulate_blur')
+    const wienerSpec = algorithms.find((a) => a.name === 'wiener_deconvolve')
+    if (!blurSpec || !wienerSpec) return
+
+    const blurParams = { ...defaultParams(blurSpec), sigma: 3.5, psf_size: 21, noise_sigma: 6 }
+    const blurResponse = await handleRun('simulate_blur', blurParams, cleanImageId, null)
+    if (!blurResponse || blurResponse.generated_image_id == null) return
+
+    const wienerParams = { ...defaultParams(wienerSpec), sigma: 3.5, psf_size: 21, k: 0.02 }
+    setSelectedAlgorithm('wiener_deconvolve')
+    setParams(wienerParams)
+    await handleRun(
+      'wiener_deconvolve',
+      wienerParams,
+      blurResponse.generated_image_id,
+      blurResponse.generated_reference_image_id,
+    )
+  }
 
   async function handleReloadExperiment(experiment: Experiment) {
     setRunError(null)
@@ -191,11 +230,11 @@ function App() {
 
       <AppFeatures />
 
-      <HowItWorks />
+      <HowItWorks samples={samples} algorithms={algorithms} lastRun={lastRun} />
 
       <SampleDatasets samples={samples} onPick={handleSamplePick} />
 
-      <MetricsShowcase />
+      <MetricsShowcase lastRun={lastRun} />
 
       <AlgorithmShowcase algorithms={algorithms} onPick={handleShowcasePick} />
 

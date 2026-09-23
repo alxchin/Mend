@@ -5,6 +5,7 @@ interface Props {
   afterUrl: string
   beforeLabel?: string
   afterLabel?: string
+  compact?: boolean
 }
 
 export function BeforeAfterSlider({
@@ -12,12 +13,13 @@ export function BeforeAfterSlider({
   afterUrl,
   beforeLabel = 'Before',
   afterLabel = 'After',
+  compact = false,
 }: Props) {
   const [percent, setPercent] = useState(50)
 
   return (
     <div className="slider-wrap">
-      <div className="slider-frame">
+      <div className={`slider-frame${compact ? ' slider-frame-compact' : ''}`}>
         <img src={beforeUrl} alt={beforeLabel} className="slider-img" crossOrigin="anonymous" />
         <div className="slider-img slider-after" style={{ clipPath: `inset(0 0 0 ${percent}%)` }}>
           <img src={afterUrl} alt={afterLabel} crossOrigin="anonymous" />
