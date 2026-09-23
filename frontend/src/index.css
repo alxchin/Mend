@@ -42,6 +42,16 @@
   filter: invert(1) brightness(2);
 }
 
+/* Global reset: without this, a component's own padding/border silently
+   add to its declared width instead of being absorbed by it -- the cause
+   of the feature-card grid overlap bug (cards were declared 175px wide,
+   then grew to 213px once their padding/border were added on top). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 #root {
   width: 100%;
   margin: 0 auto;
