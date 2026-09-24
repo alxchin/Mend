@@ -49,9 +49,9 @@ export function Hero({ status, algorithms, selectedAlgorithm, lastRun, running, 
       <div className="hero-copy">
         <p className="hero-kicker">
           <span className="status-dot" data-status={status} aria-hidden="true" />
-          {status === 'checking' && 'Waking up the server — first visit can take up to a minute…'}
+          {status === 'checking' && 'Waking up the server. The first visit can take up to a minute…'}
           {status === 'ok' && 'An interactive image-processing lab'}
-          {status === 'unreachable' && "Can't reach the server right now — please try again in a moment"}
+          {status === 'unreachable' && "Can't reach the server right now. Please try again in a moment."}
         </p>
         <h1>
           Learn image processing
@@ -80,7 +80,7 @@ export function Hero({ status, algorithms, selectedAlgorithm, lastRun, running, 
       <div className="hero-demo">
         <div className="hero-demo-filters" role="group" aria-label="Apply filter">
           <p className="hero-demo-filters-label">
-            {demoReady ? 'Apply filter' : 'Apply filter — live demo loading…'}
+            {demoReady ? 'Apply filter' : 'Apply filter (live demo loading…)'}
           </p>
           <div className="hero-filter-list">
             {heroFilters.map((f) => {

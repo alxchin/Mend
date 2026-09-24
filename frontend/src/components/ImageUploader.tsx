@@ -65,7 +65,7 @@ export function ImageUploader({ onImageReady, samples }: Props) {
               >
                 <img
                   src={imageFileUrl(sample.id)}
-                  alt={`Sample image for image processing playground — ${sample.filename}`}
+                  alt={`Sample image for image processing playground: ${sample.filename}`}
                   crossOrigin="anonymous"
                 />
                 <span>{sample.filename}</span>

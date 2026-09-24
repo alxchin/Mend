@@ -37,7 +37,7 @@ export function SampleDatasets({ samples, onPick }: Props) {
             >
               <img
                 src={imageFileUrl(sample.id)}
-                alt={`${category} sample image for image processing demo — ${sample.filename}`}
+                alt={`${category} sample image for image processing demo: ${sample.filename}`}
                 crossOrigin="anonymous"
               />
               <span className="dataset-category">{category}</span>

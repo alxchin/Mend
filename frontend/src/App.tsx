@@ -373,8 +373,8 @@ function App() {
             <div className="panel">
               <h2>Working image</h2>
               <p className="hint">
-                {image.filename} — {image.width}×{image.height}
-                {referenceImageId != null && ' — comparing against a known clean reference'}
+                {image.filename} ({image.width}×{image.height})
+                {referenceImageId != null && ', compared against a known clean reference'}
               </p>
               <img
                 className="working-thumb"

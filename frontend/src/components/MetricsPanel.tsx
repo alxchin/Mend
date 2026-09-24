@@ -6,7 +6,7 @@ interface Props {
 }
 
 function fmt(value: number | null, digits = 2): string {
-  return value === null ? '—' : value.toFixed(digits)
+  return value === null ? 'N/A' : value.toFixed(digits)
 }
 
 export function MetricsPanel({ step, hasReference }: Props) {

@@ -27,7 +27,7 @@ export function MetricsShowcase({ lastRun }: Props) {
       <p className="section-kicker">Measure what matters</p>
       <h2 className="section-heading">Live output, not just a filter.</h2>
       <p className="metrics-note">
-        These are the actual numbers from the demo above — not example data. PSNR/SSIM/MSE need a known-clean
+        These are the actual numbers from the demo above, not example data. PSNR/SSIM/MSE need a known-clean
         reference, so they appear after a degradation experiment like Simulate Blur → Wiener Deconvolution.
       </p>
 
@@ -39,7 +39,7 @@ export function MetricsShowcase({ lastRun }: Props) {
           <div className="metric-live-body">
             <span className="metric-live-label">PSNR</span>
             <span className="metric-live-value">
-              {step?.psnr != null ? step.psnr.toFixed(1) : '—'}
+              {step?.psnr != null ? step.psnr.toFixed(1) : 'N/A'}
               <small>dB</small>
             </span>
             <div className="metric-live-bar">
@@ -54,7 +54,7 @@ export function MetricsShowcase({ lastRun }: Props) {
           </span>
           <div className="metric-live-body">
             <span className="metric-live-label">SSIM</span>
-            <span className="metric-live-value">{step?.ssim != null ? step.ssim.toFixed(3) : '—'}</span>
+            <span className="metric-live-value">{step?.ssim != null ? step.ssim.toFixed(3) : 'N/A'}</span>
             <div className="metric-live-bar">
               <div className="metric-live-fill" style={{ width: `${clamp01(step?.ssim ?? 0) * 100}%` }} />
             </div>
@@ -67,7 +67,7 @@ export function MetricsShowcase({ lastRun }: Props) {
           </span>
           <div className="metric-live-body">
             <span className="metric-live-label">MSE</span>
-            <span className="metric-live-value">{step?.mse != null ? step.mse.toFixed(1) : '—'}</span>
+            <span className="metric-live-value">{step?.mse != null ? step.mse.toFixed(1) : 'N/A'}</span>
             <div className="metric-live-bar">
               <div
                 className="metric-live-fill"
@@ -84,7 +84,7 @@ export function MetricsShowcase({ lastRun }: Props) {
           <div className="metric-live-body">
             <span className="metric-live-label">Processing time</span>
             <span className="metric-live-value">
-              {step?.processing_time_ms != null ? step.processing_time_ms.toFixed(0) : '—'}
+              {step?.processing_time_ms != null ? step.processing_time_ms.toFixed(0) : 'N/A'}
               <small>ms</small>
             </span>
           </div>
@@ -93,7 +93,7 @@ export function MetricsShowcase({ lastRun }: Props) {
 
       {!hasReference && (
         <p className="metrics-note metrics-note-small">
-          Waiting for a reference-backed run to populate these — this loads automatically on the demo above.
+          Waiting for a reference-backed run to populate these. This loads automatically from the demo above.
         </p>
       )}
 

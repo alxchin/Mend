@@ -106,7 +106,7 @@ ALGORITHMS: dict[str, AlgorithmSpec] = {
         name="fft_view",
         label="FFT Magnitude Spectrum",
         description=(
-            "Log-scaled magnitude of the image's 2D Fourier transform, zero-frequency centered — "
+            "Log-scaled magnitude of the image's 2D Fourier transform, zero-frequency centered. It "
             "reveals dominant spatial frequencies and periodic structure."
         ),
         run=fft_magnitude_spectrum,

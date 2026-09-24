@@ -22,7 +22,7 @@ const FEATURES: Feature[] = [
   {
     icon: HistoryIcon,
     title: 'Save experiments',
-    description: 'Every run is saved automatically — reload any past experiment with one click.',
+    description: 'Every run is saved automatically, so you can reload any past experiment with one click.',
   },
   {
     icon: CompareIcon,

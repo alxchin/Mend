@@ -71,7 +71,7 @@ export function ExperimentList({ user, refreshSignal, onReload }: Props) {
       {error && <p className="error">{error}</p>}
 
       {experiments.length === 0 && !loading && !error && (
-        <p className="hint">No experiments saved yet — run one above and it'll show up here.</p>
+        <p className="hint">No experiments saved yet. Run one above and it'll show up here.</p>
       )}
 
       {experiments.length > 0 && (
