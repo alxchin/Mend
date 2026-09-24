@@ -16,3 +16,7 @@ export function listExperiments(limit = 50, offset = 0): Promise<Experiment[]> {
 export function experimentResultUrl(id: number): string {
   return apiFileUrl(`/experiments/${id}/result`)
 }
+
+export function experimentResultDownloadUrl(id: number): string {
+  return apiFileUrl(`/experiments/${id}/result?download=true`)
+}

@@ -234,3 +234,19 @@ def test_get_experiment_result_file_returns_png_bytes(client, clean_image_id):
 def test_get_experiment_result_file_not_found(client):
     response = client.get("/experiments/999999/result")
     assert response.status_code == 404
+
+
+def test_result_download_sets_attachment_filename_and_returns_same_bytes(client, clean_image_id):
+    run = client.post("/experiments/run", json={"image_id": clean_image_id, "algorithm": "median_denoise"})
+    experiment_id = run.json()["experiment"]["id"]
+
+    inline = client.get(f"/experiments/{experiment_id}/result")
+    download = client.get(f"/experiments/{experiment_id}/result", params={"download": "true"})
+
+    assert "content-disposition" not in inline.headers
+    assert download.status_code == 200
+    assert download.headers["content-disposition"] == (
+        f'attachment; filename="mend-median_denoise-{experiment_id}.png"'
+    )
+    assert download.content == inline.content
+    assert download.content[:8] == b"\x89PNG\r\n\x1a\n"

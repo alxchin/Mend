@@ -167,7 +167,7 @@ def list_experiments(
 
 
 @router.get("/{experiment_id}/result")
-def get_experiment_result_file(experiment_id: int, db: Session = Depends(get_db)) -> Response:
+def get_experiment_result_file(experiment_id: int, download: bool = False, db: Session = Depends(get_db)) -> Response:
     experiment = db.get(Experiment, experiment_id)
     if experiment is None:
         raise HTTPException(status_code=404, detail="Experiment not found")
@@ -177,4 +177,10 @@ def get_experiment_result_file(experiment_id: int, db: Session = Depends(get_db)
         data = storage.load_bytes(experiment.steps[0].result_storage_path)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Result file not found in storage") from exc
-    return Response(content=data, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+    headers = {"Cache-Control": "public, max-age=3600"}
+    if download:
+        # An attachment header is what makes a cross-origin link download
+        # rather than navigate -- browsers ignore <a download> across origins.
+        filename = f"mend-{experiment.steps[0].algorithm_name}-{experiment.id}.png"
+        headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return Response(content=data, media_type="image/png", headers=headers)

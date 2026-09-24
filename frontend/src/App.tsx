@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getHealth } from './api/health'
 import { withRetry } from './lib/retry'
 import { listAlgorithms } from './api/algorithms'
-import { experimentResultUrl, runExperiment } from './api/experiments'
+import { experimentResultDownloadUrl, experimentResultUrl, runExperiment } from './api/experiments'
 import { getImage, imageFileUrl, listSampleImages } from './api/images'
 import { getAuthToken, setAuthToken } from './api/client'
 import * as authApi from './api/auth'
@@ -22,7 +22,7 @@ import { MetricsShowcase } from './components/MetricsShowcase'
 import { FinalCta } from './components/FinalCta'
 import { Footer } from './components/Footer'
 import { AuthModal } from './components/AuthModal'
-import { CloseIcon } from './components/icons'
+import { CloseIcon, DownloadIcon } from './components/icons'
 import type { AlgorithmSpec, Experiment, ExperimentRunResponse, ImageOut, UserOut } from './types'
 import './App.css'
 
@@ -399,9 +399,18 @@ function App() {
 
             {lastRun && (
               <div className="panel">
-                <h2>
-                  <span className="step-badge">3</span> Result
-                </h2>
+                <div className="panel-header-row">
+                  <h2>
+                    <span className="step-badge">3</span> Result
+                  </h2>
+                  <a
+                    className="btn-ghost result-download"
+                    href={experimentResultDownloadUrl(lastRun.response.experiment.id)}
+                  >
+                    <DownloadIcon width={15} height={15} aria-hidden="true" />
+                    Download result
+                  </a>
+                </div>
                 <BeforeAfterSlider
                   beforeUrl={imageFileUrl(lastRun.inputImageId)}
                   afterUrl={experimentResultUrl(lastRun.response.experiment.id)}

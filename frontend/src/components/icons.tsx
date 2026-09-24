@@ -21,6 +21,15 @@ export function LogoMark(props: IconProps) {
   )
 }
 
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 4v12M7 11l5 5 5-5" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </svg>
+  )
+}
+
 export function UploadIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
